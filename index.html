@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>E-Paper Calendar — কাগজের ক্যালেন্ডার</title>
+  <meta name="description" content="Offline English + Bangla Paper Wall Calendar (1, 2, or 4 months per page)" />
+  <meta name="theme-color" id="metaThemeColor" content="#F3EDE0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Calendar" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <style>
+    /* =====================================================================
+       E-PAPER CALENDAR — 100% OFFLINE ENGLISH + BANGLA PAPER CALENDAR PWA
+       Zero external assets or CDNs. Works offline on Android, iOS & Desktop.
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    /* Theme variables scoped on .cal-shell */
+    .cal-shell {
+      --paper-bg: #F3EDE0;
+      --paper-surface: #F7F2E7;
+      --paper-header-bg: #EAE1CE;
+      --ink-primary: #1D1A16;
+      --ink-secondary: #4D453B;
+      --ink-muted: #786E60;
+      --ink-red: #B42318;
+      --ink-red-soft: rgba(180, 35, 24, 0.08);
+      --border-strong: #2C2620;
+      --border-line: #CFC4AE;
+      --border-subtle: #DFD6C3;
+      --today-ring: #B42318;
+      --today-fill: rgba(180, 35, 24, 0.10);
+      --toolbar-bg: rgba(29, 26, 22, 0.94);
+      --toolbar-text: #F7F2E7;
+      --toolbar-accent: #E8A838;
+      --grain-opacity: 0.045;
+      --font-en: Georgia, "Times New Roman", "Liberation Serif", serif;
+      --font-en-num: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-bn: "Hind Siliguri", "Noto Sans Bengali", "SolaimanLipi", "Kalpurush", "Nirmala UI", "Vrinda", sans-serif;
+
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background-color: var(--paper-bg);
+      color: var(--ink-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Classic Print White */
+    .cal-shell[data-theme="classic"] {
+      --paper-bg: #FAF9F5;
+      --paper-surface: #FFFFFF;
+      --paper-header-bg: #F0EEE6;
+      --ink-primary: #141414;
+      --ink-secondary: #424242;
+      --ink-muted: #6E6E6E;
+      --ink-red: #C41E1E;
+      --ink-red-soft: rgba(196, 30, 30, 0.06);
+      --border-strong: #1E1E1E;
+      --border-line: #D4D1C7;
+      --border-subtle: #E7E5DD;
+      --today-ring: #C41E1E;
+      --today-fill: rgba(196, 30, 30, 0.08);
+      --grain-opacity: 0.028;
+    }
+
+    /* Warm Vintage Newsprint / Sepia */
+    .cal-shell[data-theme="sepia"] {
+      --paper-bg: #E9DEC9;
+      --paper-surface: #EFE5D3;
+      --paper-header-bg: #DFD1B7;
+      --ink-primary: #261E16;
+      --ink-secondary: #524334;
+      --ink-muted: #7C6B57;
+      --ink-red: #9E2118;
+      --ink-red-soft: rgba(158, 33, 24, 0.08);
+      --border-strong: #3A2E22;
+      --border-line: #C5B599;
+      --border-subtle: #D7C9B0;
+      --today-ring: #9E2118;
+      --today-fill: rgba(158, 33, 24, 0.11);
+      --grain-opacity: 0.06;
+    }
+
+    /* Night Dim */
+    .cal-shell[data-theme="night"] {
+      --paper-bg: #151412;
+      --paper-surface: #1B1917;
+      --paper-header-bg: #23201D;
+      --ink-primary: #CFC6B4;
+      --ink-secondary: #9D9484;
+      --ink-muted: #736C5F;
+      --ink-red: #D96B5C;
+      --ink-red-soft: rgba(217, 107, 92, 0.10);
+      --border-strong: #4F483E;
+      --border-line: #312D27;
+      --border-subtle: #26231F;
+      --today-ring: #D96B5C;
+      --today-fill: rgba(217, 107, 92, 0.14);
+      --grain-opacity: 0.03;
+    }
+
+    /* Subtle offline paper fiber grain */
+    .paper-grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Software screen dimmer overlay */
+    .dim-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #000;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    /* =====================================================================
+       MAIN PRINTED PAGE CANVAS
+       ===================================================================== */
+    .page-frame {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding-top: max(clamp(8px, 1.6vmin, 22px), env(safe-area-inset-top));
+      padding-right: max(clamp(8px, 2vmin, 28px), env(safe-area-inset-right));
+      padding-bottom: max(clamp(8px, 1.4vmin, 18px), env(safe-area-inset-bottom));
+      padding-left: max(clamp(8px, 2vmin, 28px), env(safe-area-inset-left));
+      gap: clamp(6px, 1.1vmin, 14px);
+    }
+
+    /* Optional Desktop Portrait Preview Frame */
+    .cal-shell[data-preview="portrait"] {
+      background: #22201D;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-shell[data-preview="portrait"] .page-frame {
+      width: min(100vw, calc(100dvh * 0.62));
+      height: 100dvh;
+      max-height: 100dvh;
+      background-color: var(--paper-bg);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 18px 50px rgba(0,0,0,0.45);
+    }
+
+    /* Top Masthead */
+    .masthead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: clamp(4px, 0.8vmin, 10px);
+      border-bottom: 2.5px double var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .masthead-left {
+      display: flex;
+      align-items: baseline;
+      gap: clamp(6px, 1.1vmin, 14px);
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .masthead-year {
+      font-family: var(--font-en);
+      font-weight: 700;
+      font-size: clamp(19px, 3vmin, 38px);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      color: var(--ink-primary);
+    }
+
+    .masthead-bn-year {
+      font-family: var(--font-bn);
+      font-weight: 700;
+      font-size: clamp(13px, 1.9vmin, 24px);
+      color: var(--ink-red);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .masthead-range {
+      font-family: var(--font-en-num);
+      font-size: clamp(11px, 1.35vmin, 16px);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .masthead-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .today-pill {
+      font-family: var(--font-bn);
+      font-size: clamp(11.5px, 1.45vmin, 17px);
+      color: var(--ink-secondary);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .today-pill strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .today-pill .sep {
+      color: var(--ink-muted);
+      margin: 0 4px;
+    }
+
+    /* =====================================================================
+       MONTHS GRID (1M / 2M / 4M) — ALWAYS FITS 1 SCREEN, ZERO SCROLL
+       ===================================================================== */
+    .months-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: clamp(6px, 1.3vmin, 18px);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .months-grid.flip-next {
+      opacity: 0.35;
+      transform: translateX(-14px);
+    }
+    .months-grid.flip-prev {
+      opacity: 0.35;
+      transform: translateX(14px);
+    }
+
+    .months-grid.mode-1 {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+    }
+
+    .months-grid.mode-2 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
+    }
+    .cal-shell[data-orient="portrait"] .months-grid.mode-2 {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .months-grid.mode-4 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    /* Individual Month Card */
+    .month-card {
+      background: var(--paper-surface);
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .month-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: clamp(3px, 0.7vmin, 10px) clamp(6px, 1.1vmin, 14px);
+      background: var(--paper-header-bg);
+      border-bottom: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .month-title-en {
+      font-family: var(--font-en);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .month-title-bn {
+      font-family: var(--font-bn);
+      font-weight: 600;
+      color: var(--ink-red);
+      line-height: 1.15;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-1 .month-title-en { font-size: clamp(19px, 3.1vmin, 40px); }
+    .mode-1 .month-title-bn { font-size: clamp(14px, 2.1vmin, 26px); }
+    .mode-2 .month-title-en { font-size: clamp(15px, 2.1vmin, 26px); }
+    .mode-2 .month-title-bn { font-size: clamp(12.5px, 1.55vmin, 19px); }
+    .mode-4 .month-title-en { font-size: clamp(12px, 1.7vmin, 21px); }
+    .mode-4 .month-title-bn { font-size: clamp(10.5px, 1.3vmin, 15px); }
+
+    /* Weekday Strip */
+    .weekday-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--paper-bg);
+      flex-shrink: 0;
+    }
+
+    .weekday-cell {
+      text-align: center;
+      padding: clamp(2px, 0.45vmin, 6px) 1px;
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      min-width: 0;
+    }
+    .weekday-cell:last-child { border-right: none; }
+
+    .weekday-cell .wd-en {
+      font-family: var(--font-en-num);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink-primary);
+    }
+    .weekday-cell .wd-bn {
+      font-family: var(--font-bn);
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .weekday-cell.is-weekend {
+      background: var(--ink-red-soft);
+    }
+    .weekday-cell.is-weekend .wd-en,
+    .weekday-cell.is-weekend .wd-bn {
+      color: var(--ink-red);
+    }
+
+    .mode-1 .wd-en { font-size: clamp(11px, 1.5vmin, 19px); }
+    .mode-1 .wd-bn { font-size: clamp(11px, 1.4vmin, 17px); }
+    .mode-2 .wd-en { font-size: clamp(10.5px, 1.25vmin, 15px); }
+    .mode-2 .wd-bn { font-size: clamp(10px, 1.1vmin, 13.5px); }
+    .mode-4 .wd-en { font-size: clamp(9.5px, 1.0vmin, 13px); }
+    .mode-4 .wd-bn { font-size: clamp(9.5px, 0.95vmin, 12px); }
+
+    /* Days Grid (6 rows × 7 cols) */
+    .days-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+    }
+
+    .day-cell {
+      position: relative;
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(2px, 0.45vmin, 8px) clamp(3px, 0.55vmin, 9px);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .day-cell:nth-child(7n) { border-right: none; }
+    .day-cell:nth-child(n+36) { border-bottom: none; }
+
+    .day-cell.empty { background: transparent; }
+    .day-cell.is-weekend,
+    .day-cell.is-holiday { background: var(--ink-red-soft); }
+
+    .day-en {
+      font-family: var(--font-en-num);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      z-index: 1;
+    }
+
+    .day-cell.is-weekend .day-en,
+    .day-cell.is-holiday .day-en {
+      color: var(--ink-red);
+    }
+
+    .day-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2px;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .day-holiday-tag {
+      font-family: var(--font-bn);
+      color: var(--ink-red);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.1;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .day-bn {
+      font-family: var(--font-bn);
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-secondary);
+      margin-left: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .day-bn.bn-month-start {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .day-cell.is-weekend .day-bn,
+    .day-cell.is-holiday .day-bn {
+      color: var(--ink-red);
+    }
+
+    /* Generous responsive typography */
+    .mode-1 .day-en { font-size: clamp(22px, 5.2vmin, 64px); }
+    .mode-1 .day-bn { font-size: clamp(12.5px, 2.0vmin, 25px); }
+    .mode-1 .day-holiday-tag { font-size: clamp(10px, 1.2vmin, 14px); }
+
+    .mode-2 .day-en { font-size: clamp(16px, 3.2vmin, 40px); }
+    .mode-2 .day-bn { font-size: clamp(11px, 1.4vmin, 18px); }
+    .mode-2 .day-holiday-tag { display: none; }
+
+    .mode-4 .day-cell {
+      padding: clamp(2px, 0.3vmin, 5px) clamp(2px, 0.4vmin, 6px);
+    }
+    .mode-4 .day-en { font-size: clamp(13px, 2.25vmin, 29px); }
+    .mode-4 .day-bn { font-size: clamp(9.5px, 1.1vmin, 14px); }
+    .mode-4 .day-holiday-tag { display: none; }
+
+    /* Small red dot indicator on 2M/4M views for public holidays */
+    .holiday-dot {
+      display: none;
+      width: clamp(4px, 0.55vmin, 7px);
+      height: clamp(4px, 0.55vmin, 7px);
+      border-radius: 50%;
+      background: var(--ink-red);
+      flex-shrink: 0;
+      margin-bottom: 1px;
+    }
+    .mode-2 .holiday-dot,
+    .mode-4 .holiday-dot { display: inline-block; }
+
+    /* TODAY red ink stamp */
+    .day-cell.is-today {
+      background: var(--today-fill);
+      box-shadow: inset 0 0 0 2.2px var(--today-ring);
+    }
+
+    .day-cell.is-today::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px dashed var(--today-ring);
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .mode-4 .day-cell.is-today::after {
+      display: none;
+    }
+
+    /* =====================================================================
+       MOBILE PORTRAIT FINE-TUNING (Crisp 1M / 2M / 4M on 1 single screen)
+       ===================================================================== */
+    @media (max-width: 560px) {
+      .masthead-range { display: none; }
+
+      .mode-1 .day-holiday-tag { display: none; }
+      .mode-1 .holiday-dot { display: inline-block; }
+
+      /* Compact centered stack for 4M on phone so 25px cells stay razor sharp */
+      .mode-4 .month-head {
+        padding: 3px 5px;
+      }
+      .mode-4 .month-title-en { font-size: 12px; }
+      .mode-4 .month-title-bn { font-size: 10px; }
+      .mode-4 .weekday-cell { padding: 2px 0; }
+      .mode-4 .wd-en { font-size: 9px; letter-spacing: 0; }
+      .mode-4 .wd-bn { font-size: 9px; }
+
+      .mode-4 .day-cell {
+        padding: 1px 0;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+      }
+      .mode-4 .day-en { font-size: 13px; }
+      .mode-4 .day-bottom {
+        justify-content: center;
+        align-items: center;
+      }
+      .mode-4 .day-bn {
+        margin-left: 0;
+        font-size: 9.5px;
+      }
+      .mode-4 .holiday-dot {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 4px;
+        height: 4px;
+        margin: 0;
+      }
+      .mode-4 .day-cell.is-today {
+        box-shadow: inset 0 0 0 1.8px var(--today-ring);
+      }
+    }
+
+    /* =====================================================================
+       BOTTOM HOLIDAY LEGEND STRIP (Full width, clear, zero clipping)
+       ===================================================================== */
+    .holiday-footer {
+      flex-shrink: 0;
+      width: 100%;
+      padding-top: clamp(4px, 0.75vmin, 9px);
+      border-top: 1px solid var(--border-line);
+      font-family: var(--font-bn);
+      font-size: clamp(12px, 1.45vmin, 16px);
+      line-height: 1.4;
+      color: var(--ink-primary);
+    }
+
+    .holiday-footer.is-empty {
+      display: none;
+    }
+
+    .holiday-list {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 16px;
+    }
+
+    .holiday-item {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .holiday-item .h-date {
+      font-family: var(--font-en-num);
+      color: var(--ink-red);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .holiday-item .h-name {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       AUTO-HIDING BOTTOM FLOATING CONTROL DOCK (Thumb-friendly on Phone)
+       ===================================================================== */
+    .control-bar {
+      position: fixed;
+      bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+      left: 50%;
+      transform: translateX(-50%) translateY(0);
+      z-index: 40;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: var(--toolbar-bg);
+      color: var(--toolbar-text);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.32);
+      font-family: var(--font-en-num);
+      font-size: 13px;
+      max-width: calc(100vw - 16px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      opacity: 1;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .control-bar::-webkit-scrollbar { display: none; }
+
+    .control-bar.is-hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(18px);
+      pointer-events: none;
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255,255,255,0.2);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: var(--toolbar-text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .ctrl-btn:hover,
+    .ctrl-btn:active {
+      background: rgba(255,255,255,0.20);
+    }
+
+    .ctrl-btn.active {
+      background: var(--toolbar-accent);
+      color: #1D1A16;
+      border-color: var(--toolbar-accent);
+    }
+
+    .ctrl-btn.install-btn {
+      background: #B42318;
+      border-color: #D96B5C;
+      color: #FFF;
+      display: none;
+    }
+    .ctrl-btn.install-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Toast feedback pill */
+    .toast-pill {
+      position: fixed;
+      top: max(14px, calc(env(safe-area-inset-top) + 10px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      background: var(--toolbar-bg);
+      color: var(--toolbar-text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: var(--font-en-num);
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast-pill.show { opacity: 0.95; }
+
+    /* =====================================================================
+       SETTINGS SHEET MODAL
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.54);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--paper-surface);
+      color: var(--ink-primary);
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      font-family: var(--font-en-num);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.36);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid var(--border-line);
+    }
+
+    .modal-head h2 {
+      font-family: var(--font-en);
+      font-size: 18px;
+    }
+
+    .modal-close {
+      border: 1px solid var(--border-line);
+      background: var(--paper-bg);
+      color: var(--ink-primary);
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 8px 0 4px;
+    }
+
+    .swatch-btn {
+      border: 1.5px solid var(--border-line);
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .swatch-btn[data-swatch="warm"]    { background: #F3EDE0; color: #1D1A16; }
+    .swatch-btn[data-swatch="classic"] { background: #FAF9F5; color: #141414; }
+    .swatch-btn[data-swatch="sepia"]   { background: #E9DEC9; color: #261E16; }
+    .swatch-btn[data-swatch="night"]   { background: #151412; color: #CFC6B4; }
+    .swatch-btn.active {
+      border-color: var(--ink-red);
+      box-shadow: 0 0 0 2px var(--ink-red);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+
+    .setting-row label {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .setting-row small {
+      display: block;
+      font-weight: 400;
+      color: var(--ink-muted);
+      font-size: 12px;
+      margin-top: 1px;
+    }
+
+    .setting-select {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-line);
+      background: var(--paper-bg);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .desktop-only { display: flex; }
+    @media (max-width: 720px) {
+      .desktop-only { display: none; }
+    }
+
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink-secondary);
+    }
+
+    kbd {
+      display: inline-block;
+      min-width: 24px;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-line);
+      background: var(--paper-header-bg);
+      color: var(--ink-primary);
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="cal-shell" data-theme="warm" data-orient="portrait" data-preview="auto">
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div id="dimOverlay" class="dim-overlay" aria-hidden="true"></div>
+
+    <!-- Main Printed Calendar Sheet -->
+    <main id="pageFrame" class="page-frame">
+      <header class="masthead">
+        <div class="masthead-left">
+          <span id="mastheadYear" class="masthead-year">2026</span>
+          <span id="mastheadBnYear" class="masthead-bn-year">১৪৩৩ বঙ্গাব্দ</span>
+          <span id="mastheadRange" class="masthead-range"></span>
+        </div>
+        <div class="masthead-right">
+          <div id="todayBanner" class="today-pill"></div>
+        </div>
+      </header>
+
+      <section id="monthsGrid" class="months-grid mode-1" aria-live="polite"></section>
+
+      <footer id="holidayFooter" class="holiday-footer">
+        <div id="holidayList" class="holiday-list"></div>
+      </footer>
+    </main>
+
+    <!-- Auto-hiding bottom floating control dock -->
+    <nav id="controlBar" class="control-bar" aria-label="Calendar Controls">
+      <div class="ctrl-group" role="group" aria-label="Months per page">
+        <button class="ctrl-btn" data-mode="1" title="1 Month (Key: 1)">1M</button>
+        <button class="ctrl-btn" data-mode="2" title="2 Months (Key: 2)">2M</button>
+        <button class="ctrl-btn" data-mode="4" title="4 Months (Key: 4)">4M</button>
+      </div>
+
+      <span class="ctrl-divider"></span>
+
+      <div class="ctrl-group">
+        <button id="btnPrev" class="ctrl-btn" aria-label="Previous Page" title="Previous (←)">◀</button>
+        <button id="btnToday" class="ctrl-btn" title="Jump to Today (T)">Today</button>
+        <button id="btnNext" class="ctrl-btn" aria-label="Next Page" title="Next (→)">▶</button>
+      </div>
+
+      <span class="ctrl-divider"></span>
+
+      <div class="ctrl-group">
+        <button id="btnInstall" class="ctrl-btn install-btn" title="Install as Home Screen App">Install</button>
+        <button id="btnSettings" class="ctrl-btn" aria-label="Settings" title="Settings (H)">⚙</button>
+      </div>
+    </nav>
+
+    <div id="toast" class="toast-pill"></div>
+
+    <!-- Settings Sheet -->
+    <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2 id="modalTitle">Calendar Settings</h2>
+          <button id="btnCloseModal" class="modal-close" aria-label="Close">✕</button>
+        </div>
+
+        <div style="padding-bottom:10px;border-bottom:1px solid var(--border-subtle);">
+          <div style="font-size:13px;font-weight:600;">Paper Style (কাগজের ধরন)</div>
+          <div class="theme-swatches">
+            <button class="swatch-btn" data-swatch="warm">Warm</button>
+            <button class="swatch-btn" data-swatch="classic">White</button>
+            <button class="swatch-btn" data-swatch="sepia">Sepia</button>
+            <button class="swatch-btn" data-swatch="night">Night</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="optWeekend">Weekend Red (সাপ্তাহিক ছুটি)</label>
+            <small>Bangladesh govt/office standard is Fri &amp; Sat</small>
+          </div>
+          <select id="optWeekend" class="setting-select">
+            <option value="frisat">Fri + Sat</option>
+            <option value="fri">Fri Only</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="optWakeLock">Keep Screen On (Desk / Wall Test)</label>
+            <small>Prevents screen sleep while open</small>
+          </div>
+          <input id="optWakeLock" type="checkbox" style="width:20px;height:20px;cursor:pointer;" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="optNightDim">Auto Night Dim (11 PM – 6 AM)</label>
+            <small>Switches to gentle dark paper at night</small>
+          </div>
+          <input id="optNightDim" type="checkbox" style="width:20px;height:20px;cursor:pointer;" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="optDimLevel">Extra Screen Dimmer</label>
+            <small>Reduces screen glow (<span id="dimPctLabel">0%</span>)</small>
+          </div>
+          <input id="optDimLevel" type="range" min="0" max="65" step="5" value="0" style="width:120px;cursor:pointer;" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="optPinBar">Always Show Control Bar</label>
+            <small>Turn OFF for clean paper look (tap to show)</small>
+          </div>
+          <input id="optPinBar" type="checkbox" style="width:20px;height:20px;cursor:pointer;" />
+        </div>
+
+        <div class="setting-row desktop-only">
+          <div>
+            <label for="optPreview">Portrait Wall Frame Preview</label>
+            <small>Simulate a vertical wall calendar on horizontal laptop</small>
+          </div>
+          <input id="optPreview" type="checkbox" style="width:20px;height:20px;cursor:pointer;" />
+        </div>
+
+        <div style="margin-top:12px;font-size:12px;color:var(--ink-secondary);line-height:1.5;">
+          <strong>Phone Controls:</strong> Swipe Left / Right to turn pages • Tap anywhere to show or hide controls.
+        </div>
+
+        <div class="desktop-only" style="flex-direction:column;margin-top:12px;">
+          <strong style="font-size:12.5px;">Laptop / Wireless Remote Keys</strong>
+          <div class="shortcut-grid">
+            <div class="shortcut-item"><kbd>1</kbd><kbd>2</kbd><kbd>4</kbd> Months per page</div>
+            <div class="shortcut-item"><kbd>←</kbd><kbd>→</kbd> Prev / Next page</div>
+            <div class="shortcut-item"><kbd>T</kbd> Jump to Today</div>
+            <div class="shortcut-item"><kbd>P</kbd> Cycle Paper Theme</div>
+            <div class="shortcut-item"><kbd>F</kbd> Fullscreen</div>
+            <div class="shortcut-item"><kbd>R</kbd> Portrait Preview</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ===================================================================
+         1. BANGLA CALENDAR ENGINE (Official Bangla Academy 2019 Rules)
+         =================================================================== */
+      const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      const EN_MONTHS = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      const EN_MONTHS_SHORT = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+      ];
+      const BN_MONTHS = [
+        "বৈশাখ", "জ্যৈষ্ঠ", "আষাঢ়", "শ্রাবণ", "ভাদ্র", "আশ্বিন",
+        "কার্তিক", "অগ্রহায়ণ", "পৌষ", "মাঘ", "ফাল্গুন", "চৈত্র"
+      ];
+      const BN_MONTHS_SHORT = [
+        "বৈশাখ", "জ্যৈষ্ঠ", "আষাঢ়", "শ্রাবণ", "ভাদ্র", "আশ্বিন",
+        "কার্তিক", "অগ্রঃ", "পৌষ", "মাঘ", "ফাল্গুন", "চৈত্র"
+      ];
+      const BN_SEASONS = [
+        "গ্রীষ্ম", "গ্রীষ্ম", "বর্ষা", "বর্ষা", "শরৎ", "শরৎ",
+        "হেমন্ত", "হেমন্ত", "শীত", "শীত", "বসন্ত", "বসন্ত"
+      ];
+      const WEEKDAYS_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      const WEEKDAYS_EN_TINY = ["S", "M", "T", "W", "T", "F", "S"];
+      const WEEKDAYS_BN = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"];
+      const WEEKDAYS_BN_TINY = ["র", "সো", "ম", "বু", "বৃ", "শু", "শ"];
+      const WEEKDAYS_BN_FULL = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+
+      const THEME_HEX = {
+        warm: "#F3EDE0",
+        classic: "#FAF9F5",
+        sepia: "#E9DEC9",
+        night: "#151412"
+      };
+
+      function toBnDigits(num) {
+        return String(num).replace(/\d/g, d => BN_DIGITS[Number(d)]);
+      }
+
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      }
+
+      function toBanglaDate(gy, gm, gd) {
+        const bnYear = (gm > 4 || (gm === 4 && gd >= 14)) ? gy - 593 : gy - 594;
+        let bnMonthIdx, bnDay;
+
+        if (gm === 1) {
+          if (gd <= 14) { bnMonthIdx = 8; bnDay = gd + 16; }
+          else          { bnMonthIdx = 9; bnDay = gd - 14; }
+        } else if (gm === 2) {
+          if (gd <= 13) { bnMonthIdx = 9; bnDay = gd + 17; }
+          else          { bnMonthIdx = 10; bnDay = gd - 13; }
+        } else if (gm === 3) {
+          if (gd <= 14) { bnMonthIdx = 10; bnDay = gd + (isLeapYear(gy) ? 16 : 15); }
+          else          { bnMonthIdx = 11; bnDay = gd - 14; }
+        } else if (gm === 4) {
+          if (gd <= 13) { bnMonthIdx = 11; bnDay = gd + 17; }
+          else          { bnMonthIdx = 0; bnDay = gd - 13; }
+        } else if (gm === 5) {
+          if (gd <= 14) { bnMonthIdx = 0; bnDay = gd + 17; }
+          else          { bnMonthIdx = 1; bnDay = gd - 14; }
+        } else if (gm === 6) {
+          if (gd <= 14) { bnMonthIdx = 1; bnDay = gd + 17; }
+          else          { bnMonthIdx = 2; bnDay = gd - 14; }
+        } else if (gm === 7) {
+          if (gd <= 15) { bnMonthIdx = 2; bnDay = gd + 16; }
+          else          { bnMonthIdx = 3; bnDay = gd - 15; }
+        } else if (gm === 8) {
+          if (gd <= 15) { bnMonthIdx = 3; bnDay = gd + 16; }
+          else          { bnMonthIdx = 4; bnDay = gd - 15; }
+        } else if (gm === 9) {
+          if (gd <= 15) { bnMonthIdx = 4; bnDay = gd + 16; }
+          else          { bnMonthIdx = 5; bnDay = gd - 15; }
+        } else if (gm === 10) {
+          if (gd <= 16) { bnMonthIdx = 5; bnDay = gd + 15; }
+          else          { bnMonthIdx = 6; bnDay = gd - 16; }
+        } else if (gm === 11) {
+          if (gd <= 15) { bnMonthIdx = 6; bnDay = gd + 15; }
+          else          { bnMonthIdx = 7; bnDay = gd - 15; }
+        } else {
+          if (gd <= 15) { bnMonthIdx = 7; bnDay = gd + 15; }
+          else          { bnMonthIdx = 8; bnDay = gd - 15; }
+        }
+
+        return {
+          year: bnYear,
+          monthIndex: bnMonthIdx,
+          monthName: BN_MONTHS[bnMonthIdx],
+          monthShort: BN_MONTHS_SHORT[bnMonthIdx],
+          season: BN_SEASONS[bnMonthIdx],
+          day: bnDay
+        };
+      }
+
+      /* ===================================================================
+         2. BANGLADESH PUBLIC HOLIDAYS (Fixed Annual + 2026–2027 Official)
+         =================================================================== */
+      const FIXED_HOLIDAYS = {
+        "02-21": "শহীদ দিবস ও মাতৃভাষা দিবস",
+        "03-26": "স্বাধীনতা ও জাতীয় দিবস",
+        "04-14": "পহেলা বৈশাখ",
+        "05-01": "মে দিবস",
+        "08-05": "জুলাই গণ-অভ্যুত্থান দিবস",
+        "11-07": "জাতীয় বিপ্লব ও সংহতি দিবস",
+        "12-16": "বিজয় দিবস",
+        "12-25": "বড়দিন"
+      };
+
+      const DATED_HOLIDAYS = {
+        // 2026
+        "2026-02-04": "শবে বরাত*",
+        "2026-03-17": "শবে কদর*",
+        "2026-03-19": "ঈদ-উল-ফিতর ছুটি*",
+        "2026-03-20": "ঈদ-উল-ফিতর*",
+        "2026-03-21": "ঈদ-উল-ফিতর ছুটি*",
+        "2026-03-22": "ঈদ-উল-ফিতর ছুটি*",
+        "2026-03-23": "ঈদ-উল-ফিতর ছুটি*",
+        "2026-05-01": "মে দিবস ও বুদ্ধ পূর্ণিমা*",
+        "2026-05-26": "ঈদ-উল-আযহা ছুটি*",
+        "2026-05-27": "ঈদ-উল-আযহা*",
+        "2026-05-28": "ঈদ-উল-আযহা ছুটি*",
+        "2026-05-29": "ঈদ-উল-আযহা ছুটি*",
+        "2026-05-30": "ঈদ-উল-আযহা ছুটি*",
+        "2026-06-26": "আশুরা*",
+        "2026-08-25": "ঈদ-ই-মিলাদুন্নবী*",
+        "2026-09-04": "শুভ জন্মাষ্টমী",
+        "2026-10-20": "দুর্গাপূজা (নবমী)",
+        "2026-10-21": "বিজয়া দশমী",
+        // 2027
+        "2027-01-24": "শবে বরাত*",
+        "2027-03-05": "জুমাতুল বিদা",
+        "2027-03-07": "শবে কদর*",
+        "2027-03-08": "ঈদ-উল-ফিতর ছুটি*",
+        "2027-03-09": "ঈদ-উল-ফিতর ছুটি*",
+        "2027-03-10": "ঈদ-উল-ফিতর*",
+        "2027-03-11": "ঈদ-উল-ফিতর ছুটি*",
+        "2027-03-12": "ঈদ-উল-ফিতর ছুটি*",
+        "2027-05-15": "ঈদ-উল-আযহা ছুটি*",
+        "2027-05-16": "ঈদ-উল-আযহা ছুটি*",
+        "2027-05-17": "ঈদ-উল-আযহা*",
+        "2027-05-18": "ঈদ-উল-আযহা ছুটি*",
+        "2027-05-19": "ঈদ-উল-আযহা ছুটি*",
+        "2027-05-20": "ঈদ ছুটি ও বুদ্ধ পূর্ণিমা*",
+        "2027-06-16": "আশুরা*",
+        "2027-08-15": "ঈদ-ই-মিলাদুন্নবী*",
+        "2027-08-25": "শুভ জন্মাষ্টমী",
+        "2027-10-10": "বিজয়া দশমী"
+      };
+
+      function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+      function getHoliday(y, m1, d) {
+        const fullKey = `${y}-${pad2(m1)}-${pad2(d)}`;
+        if (DATED_HOLIDAYS[fullKey]) return DATED_HOLIDAYS[fullKey];
+        const mmdd = `${pad2(m1)}-${pad2(d)}`;
+        if (FIXED_HOLIDAYS[mmdd]) return FIXED_HOLIDAYS[mmdd];
+        return null;
+      }
+
+      /* ===================================================================
+         3. STATE & PERSISTENCE
+         =================================================================== */
+      const STORAGE_KEY = "epaper_calendar_pwa_v1";
+      const THEMES = ["warm", "classic", "sepia", "night"];
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            mode: state.mode,
+            theme: state.theme,
+            weekend: state.weekend,
+            wakeLock: state.wakeLock,
+            autoNightDim: state.autoNightDim,
+            dimLevel: state.dimLevel,
+            pinBar: state.pinBar,
+            preview: state.preview
+          }));
+        } catch (_) {}
+      }
+
+      const saved = loadPrefs();
+      const nowInit = new Date();
+      const defaultMode = window.innerWidth <= 640 ? 1 : 4;
+
+      const state = {
+        mode: [1, 2, 4].includes(saved.mode) ? saved.mode : defaultMode,
+        theme: THEMES.includes(saved.theme) ? saved.theme : "warm",
+        weekend: saved.weekend === "fri" ? "fri" : "frisat",
+        wakeLock: Boolean(saved.wakeLock),
+        autoNightDim: saved.autoNightDim !== undefined ? Boolean(saved.autoNightDim) : true,
+        dimLevel: typeof saved.dimLevel === "number" ? saved.dimLevel : 0,
+        pinBar: Boolean(saved.pinBar),
+        preview: saved.preview === "portrait" ? "portrait" : "auto",
+        viewYear: nowInit.getFullYear(),
+        viewMonth: nowInit.getMonth(),
+        lastTodayKey: `${nowInit.getFullYear()}-${nowInit.getMonth()}-${nowInit.getDate()}`
+      };
+
+      function alignStartMonth(month0, mode) {
+        return Math.floor(month0 / mode) * mode;
+      }
+
+      state.viewMonth = alignStartMonth(nowInit.getMonth(), state.mode);
+
+      /* ===================================================================
+         4. DOM REFS
+         =================================================================== */
+      const appEl = document.getElementById("app");
+      const metaThemeColor = document.getElementById("metaThemeColor");
+      const dimOverlay = document.getElementById("dimOverlay");
+      const pageFrame = document.getElementById("pageFrame");
+      const controlBar = document.getElementById("controlBar");
+      const mastheadYear = document.getElementById("mastheadYear");
+      const mastheadBnYear = document.getElementById("mastheadBnYear");
+      const mastheadRange = document.getElementById("mastheadRange");
+      const todayBanner = document.getElementById("todayBanner");
+      const monthsGrid = document.getElementById("monthsGrid");
+      const holidayFooterEl = document.getElementById("holidayFooter");
+      const holidayListEl = document.getElementById("holidayList");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnToday = document.getElementById("btnToday");
+      const btnInstall = document.getElementById("btnInstall");
+      const btnSettings = document.getElementById("btnSettings");
+      const settingsModal = document.getElementById("settingsModal");
+      const btnCloseModal = document.getElementById("btnCloseModal");
+      const optWeekend = document.getElementById("optWeekend");
+      const optWakeLock = document.getElementById("optWakeLock");
+      const optNightDim = document.getElementById("optNightDim");
+      const optDimLevel = document.getElementById("optDimLevel");
+      const dimPctLabel = document.getElementById("dimPctLabel");
+      const optPinBar = document.getElementById("optPinBar");
+      const optPreview = document.getElementById("optPreview");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+      }
+
+      /* ===================================================================
+         5. WAKE LOCK (Keep Screen On for Desk / Wall Testing)
+         =================================================================== */
+      let wakeLockSentinel = null;
+
+      async function syncWakeLock() {
+        if (!("wakeLock" in navigator)) return;
+        if (state.wakeLock) {
+          try {
+            if (!wakeLockSentinel) {
+              wakeLockSentinel = await navigator.wakeLock.request("screen");
+              wakeLockSentinel.addEventListener("release", () => {
+                wakeLockSentinel = null;
+              });
+            }
+          } catch (_) {}
+        } else if (wakeLockSentinel) {
+          try {
+            await wakeLockSentinel.release();
+          } catch (_) {}
+          wakeLockSentinel = null;
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && state.wakeLock) {
+          syncWakeLock();
+        }
+      });
+
+      /* ===================================================================
+         6. RENDER ENGINE
+         =================================================================== */
+      function isWeekendDay(dow) {
+        return state.weekend === "fri" ? dow === 5 : (dow === 5 || dow === 6);
+      }
+
+      function isTinyFourMonthPhone() {
+        return state.mode === 4 && window.innerWidth <= 560;
+      }
+
+      function updateOrientationAndTheme() {
+        const isPortraitViewport = window.innerHeight > window.innerWidth;
+        const effectivePreview = window.innerWidth <= 720 ? "auto" : state.preview;
+        const orient = (effectivePreview === "portrait" || isPortraitViewport) ? "portrait" : "landscape";
+        appEl.setAttribute("data-orient", orient);
+        appEl.setAttribute("data-preview", effectivePreview);
+
+        const hr = new Date().getHours();
+        const isNightHour = (hr >= 23 || hr < 6);
+        const effectiveTheme = (state.autoNightDim && isNightHour) ? "night" : state.theme;
+        appEl.setAttribute("data-theme", effectiveTheme);
+
+        if (metaThemeColor) {
+          metaThemeColor.setAttribute("content", THEME_HEX[effectiveTheme] || "#F3EDE0");
+        }
+
+        const extraNightDim = (state.autoNightDim && isNightHour) ? 18 : 0;
+        const totalDim = Math.min(75, state.dimLevel + extraNightDim);
+        dimOverlay.style.opacity = (totalDim / 100).toFixed(2);
+      }
+
+      function renderMonthCard(year, month0, todayObj, collectedHolidays) {
+        const card = document.createElement("article");
+        card.className = "month-card";
+
+        const tiny4M = isTinyFourMonthPhone();
+        const daysInMonth = new Date(year, month0 + 1, 0).getDate();
+        const firstDow = new Date(year, month0, 1).getDay();
+
+        const firstBn = toBanglaDate(year, month0 + 1, 1);
+        const lastBn = toBanglaDate(year, month0 + 1, daysInMonth);
+
+        let bnHeaderStr;
+        if (tiny4M) {
+          bnHeaderStr = `${firstBn.monthShort}–${lastBn.monthShort}`;
+        } else if (firstBn.year === lastBn.year) {
+          bnHeaderStr = `${firstBn.monthName} – ${lastBn.monthName} ${toBnDigits(lastBn.year)}`;
+        } else {
+          bnHeaderStr = `${firstBn.monthName} ${toBnDigits(firstBn.year)} – ${lastBn.monthName} ${toBnDigits(lastBn.year)}`;
+        }
+        if (state.mode === 1) {
+          bnHeaderStr += ` (${lastBn.season})`;
+        }
+
+        const monthTitleEn = tiny4M
+          ? EN_MONTHS_SHORT[month0]
+          : `${EN_MONTHS[month0]}${state.mode === 1 ? " " + year : ""}`;
+
+        const head = document.createElement("div");
+        head.className = "month-head";
+        head.innerHTML =
+          `<div class="month-title-en">${monthTitleEn}</div>` +
+          `<div class="month-title-bn">${bnHeaderStr}</div>`;
+        card.appendChild(head);
+
+        // Weekday Strip
+        const wdRow = document.createElement("div");
+        wdRow.className = "weekday-row";
+        const wdEnArr = tiny4M ? WEEKDAYS_EN_TINY : WEEKDAYS_EN;
+        const wdBnArr = tiny4M ? WEEKDAYS_BN_TINY : WEEKDAYS_BN;
+
+        for (let i = 0; i < 7; i++) {
+          const wd = document.createElement("div");
+          wd.className = "weekday-cell" + (isWeekendDay(i) ? " is-weekend" : "");
+          wd.innerHTML = `<span class="wd-en">${wdEnArr[i]}</span><span class="wd-bn">${wdBnArr[i]}</span>`;
+          wdRow.appendChild(wd);
+        }
+        card.appendChild(wdRow);
+
+        // 42-cell Grid (6 × 7)
+        const grid = document.createElement("div");
+        grid.className = "days-grid";
+
+        const todayY = todayObj.getFullYear();
+        const todayM = todayObj.getMonth();
+        const todayD = todayObj.getDate();
+
+        for (let slot = 0; slot < 42; slot++) {
+          const dayNum = slot - firstDow + 1;
+          const cell = document.createElement("div");
+
+          if (dayNum < 1 || dayNum > daysInMonth) {
+            cell.className = "day-cell empty";
+            grid.appendChild(cell);
+            continue;
+          }
+
+          const dow = slot % 7;
+          const bn = toBanglaDate(year, month0 + 1, dayNum);
+          const holiday = getHoliday(year, month0 + 1, dayNum);
+          const isToday = (year === todayY && month0 === todayM && dayNum === todayD);
+          const weekend = isWeekendDay(dow);
+
+          cell.className = "day-cell"
+            + (weekend ? " is-weekend" : "")
+            + (holiday ? " is-holiday" : "")
+            + (isToday ? " is-today" : "");
+
+          if (holiday) {
+            cell.title = `${dayNum} ${EN_MONTHS[month0]} (${toBnDigits(bn.day)} ${bn.monthName}) — ${holiday}`;
+            collectedHolidays.push({
+              dateShort: `${dayNum} ${EN_MONTHS_SHORT[month0]}`,
+              name: holiday
+            });
+          }
+
+          const enEl = document.createElement("div");
+          enEl.className = "day-en";
+          enEl.textContent = String(dayNum);
+          cell.appendChild(enEl);
+
+          const bot = document.createElement("div");
+          bot.className = "day-bottom";
+
+          if (holiday) {
+            const dot = document.createElement("span");
+            dot.className = "holiday-dot";
+            bot.appendChild(dot);
+
+            const hTag = document.createElement("span");
+            hTag.className = "day-holiday-tag";
+            hTag.textContent = holiday;
+            bot.appendChild(hTag);
+          }
+
+          const bnEl = document.createElement("span");
+          bnEl.className = "day-bn" + (bn.day === 1 ? " bn-month-start" : "");
+          bnEl.textContent = (bn.day === 1 && state.mode === 1 && window.innerWidth > 420)
+            ? `${toBnDigits(bn.day)} ${bn.monthName}`
+            : toBnDigits(bn.day);
+          bot.appendChild(bnEl);
+
+          cell.appendChild(bot);
+          grid.appendChild(cell);
+        }
+
+        card.appendChild(grid);
+        return card;
+      }
+
+      function renderCalendar() {
+        const now = new Date();
+        updateOrientationAndTheme();
+
+        // Sync UI states
+        document.querySelectorAll("[data-mode]").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.mode) === state.mode);
+        });
+        document.querySelectorAll("[data-swatch]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.swatch === state.theme);
+        });
+        optWeekend.value = state.weekend;
+        optWakeLock.checked = state.wakeLock;
+        optNightDim.checked = state.autoNightDim;
+        optDimLevel.value = state.dimLevel;
+        dimPctLabel.textContent = state.dimLevel + "%";
+        optPinBar.checked = state.pinBar;
+        optPreview.checked = state.preview === "portrait";
+
+        // Visible months
+        const months = [];
+        for (let i = 0; i < state.mode; i++) {
+          const d = new Date(state.viewYear, state.viewMonth + i, 1);
+          months.push({ year: d.getFullYear(), month0: d.getMonth() });
+        }
+
+        const firstM = months[0];
+        const lastM = months[months.length - 1];
+        mastheadYear.textContent = firstM.year === lastM.year
+          ? String(firstM.year)
+          : `${firstM.year}–${lastM.year}`;
+
+        const bnStart = toBanglaDate(firstM.year, firstM.month0 + 1, 1);
+        const lastDay = new Date(lastM.year, lastM.month0 + 1, 0).getDate();
+        const bnEnd = toBanglaDate(lastM.year, lastM.month0 + 1, lastDay);
+
+        mastheadBnYear.textContent = bnStart.year === bnEnd.year
+          ? `${toBnDigits(bnStart.year)} বঙ্গাব্দ`
+          : `${toBnDigits(bnStart.year)}–${toBnDigits(bnEnd.year)} বঙ্গাব্দ`;
+
+        mastheadRange.textContent = state.mode === 1
+          ? ""
+          : `${EN_MONTHS_SHORT[firstM.month0]} – ${EN_MONTHS_SHORT[lastM.month0]}`;
+
+        // Live Today Banner (Compact on narrow phones, full on wide screens)
+        const todayBn = toBanglaDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        if (window.innerWidth <= 500) {
+          todayBanner.innerHTML =
+            `<strong>${now.getDate()} ${EN_MONTHS_SHORT[now.getMonth()]}</strong>` +
+            `<span class="sep">•</span>` +
+            `<strong>${toBnDigits(todayBn.day)} ${todayBn.monthName}</strong>`;
+        } else {
+          todayBanner.innerHTML =
+            `আজ: <strong>${WEEKDAYS_BN_FULL[now.getDay()]}, ${now.getDate()} ${EN_MONTHS_SHORT[now.getMonth()]} ${now.getFullYear()}</strong>` +
+            `<span class="sep">•</span>` +
+            `<strong>${toBnDigits(todayBn.day)} ${todayBn.monthName} ${toBnDigits(todayBn.year)}</strong>`;
+        }
+
+        // Render Month Cards
+        monthsGrid.className = `months-grid mode-${state.mode}`;
+        monthsGrid.innerHTML = "";
+        const collectedHolidays = [];
+        months.forEach(m => {
+          monthsGrid.appendChild(renderMonthCard(m.year, m.month0, now, collectedHolidays));
+        });
+
+        // Full-width clear holiday strip (hidden cleanly when empty)
+        holidayListEl.innerHTML = "";
+        if (collectedHolidays.length === 0) {
+          holidayFooterEl.classList.add("is-empty");
+        } else {
+          holidayFooterEl.classList.remove("is-empty");
+          const grouped = [];
+          for (const h of collectedHolidays) {
+            const cleanName = h.name.replace(" ছুটি*", "*").replace(" ছুটি", "");
+            const prev = grouped[grouped.length - 1];
+            if (prev && prev.baseName === cleanName) {
+              prev.endDate = h.dateShort;
+            } else {
+              grouped.push({ baseName: cleanName, startDate: h.dateShort, endDate: null });
+            }
+          }
+          grouped.forEach(g => {
+            const span = document.createElement("span");
+            span.className = "holiday-item";
+            const dateLabel = g.endDate ? `${g.startDate} – ${g.endDate}` : g.startDate;
+            span.innerHTML = `<span class="h-date">${dateLabel}:</span> <span class="h-name">${g.baseName}</span>`;
+            holidayListEl.appendChild(span);
+          });
+        }
+      }
+
+      /* ===================================================================
+         7. NAVIGATION, SWIPE PAGE TURN & CONTROLS
+         =================================================================== */
+      function setMode(newMode) {
+        if (![1, 2, 4].includes(newMode)) return;
+        state.mode = newMode;
+        const now = new Date();
+        if (state.viewYear === now.getFullYear() &&
+            now.getMonth() >= state.viewMonth &&
+            now.getMonth() < state.viewMonth + 4) {
+          state.viewMonth = alignStartMonth(now.getMonth(), newMode);
+        } else {
+          state.viewMonth = alignStartMonth(state.viewMonth, newMode);
+        }
+        savePrefs();
+        renderCalendar();
+        showToast(`${newMode} Mash View`);
+      }
+
+      function stepPage(deltaPages) {
+        const cls = deltaPages > 0 ? "flip-next" : "flip-prev";
+        monthsGrid.classList.add(cls);
+        setTimeout(() => {
+          const d = new Date(state.viewYear, state.viewMonth + deltaPages * state.mode, 1);
+          state.viewYear = d.getFullYear();
+          state.viewMonth = alignStartMonth(d.getMonth(), state.mode);
+          renderCalendar();
+          monthsGrid.classList.remove("flip-next", "flip-prev");
+        }, 120);
+      }
+
+      function jumpToToday() {
+        const now = new Date();
+        state.viewYear = now.getFullYear();
+        state.viewMonth = alignStartMonth(now.getMonth(), state.mode);
+        renderCalendar();
+        showToast("Today");
+      }
+
+      function cycleTheme() {
+        const idx = THEMES.indexOf(state.theme);
+        state.theme = THEMES[(idx + 1) % THEMES.length];
+        savePrefs();
+        renderCalendar();
+        const names = { warm: "Warm Paper", classic: "Classic White", sepia: "Vintage Sepia", night: "Night Dim" };
+        showToast("Paper: " + names[state.theme]);
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+
+      /* Auto-hiding control bar (Tap page to toggle on mobile, mouse move on desktop) */
+      let hideBarTimer = null;
+      let barVisible = true;
+
+      function showControlBar() {
+        barVisible = true;
+        controlBar.classList.remove("is-hidden");
+        clearTimeout(hideBarTimer);
+        if (!state.pinBar && !settingsModal.classList.contains("open")) {
+          hideBarTimer = setTimeout(() => {
+            barVisible = false;
+            controlBar.classList.add("is-hidden");
+          }, 4200);
+        }
+      }
+
+      function hideControlBarNow() {
+        if (state.pinBar) return;
+        clearTimeout(hideBarTimer);
+        barVisible = false;
+        controlBar.classList.add("is-hidden");
+      }
+
+      window.addEventListener("mousemove", showControlBar, { passive: true });
+      controlBar.addEventListener("touchstart", showControlBar, { passive: true });
+
+      /* Touch Swipe Left / Right + Tap to Toggle Bar */
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchStartTime = 0;
+
+      pageFrame.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+      }, { passive: true });
+
+      pageFrame.addEventListener("touchend", (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const dt = Date.now() - touchStartTime;
+
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35 && dt < 700) {
+          stepPage(dx < 0 ? 1 : -1);
+          return;
+        }
+        // Clean tap toggles control dock
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 350) {
+          if (barVisible && !state.pinBar) hideControlBarNow();
+          else showControlBar();
+        }
+      }, { passive: true });
+
+      /* ===================================================================
+         8. PWA INSTALL PROMPT & SERVICE WORKER
+         =================================================================== */
+      let deferredInstallPrompt = null;
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        btnInstall.classList.add("visible");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        btnInstall.classList.remove("visible");
+        showToast("Installed as App!");
+      });
+
+      btnInstall.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          btnInstall.classList.remove("visible");
+        }
+        deferredInstallPrompt = null;
+      });
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      /* ===================================================================
+         9. EVENT LISTENERS
+         =================================================================== */
+      document.querySelectorAll("[data-mode]").forEach(btn => {
+        btn.addEventListener("click", () => { setMode(Number(btn.dataset.mode)); showControlBar(); });
+      });
+
+      document.querySelectorAll("[data-swatch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.theme = btn.dataset.swatch;
+          savePrefs();
+          renderCalendar();
+        });
+      });
+
+      btnPrev.addEventListener("click", () => { stepPage(-1); showControlBar(); });
+      btnNext.addEventListener("click", () => { stepPage(1); showControlBar(); });
+      btnToday.addEventListener("click", () => { jumpToToday(); showControlBar(); });
+
+      btnSettings.addEventListener("click", () => {
+        settingsModal.classList.add("open");
+        clearTimeout(hideBarTimer);
+      });
+
+      btnCloseModal.addEventListener("click", () => {
+        settingsModal.classList.remove("open");
+        showControlBar();
+      });
+
+      settingsModal.addEventListener("click", (e) => {
+        if (e.target === settingsModal) {
+          settingsModal.classList.remove("open");
+          showControlBar();
+        }
+      });
+
+      optWeekend.addEventListener("change", () => {
+        state.weekend = optWeekend.value;
+        savePrefs();
+        renderCalendar();
+      });
+
+      optWakeLock.addEventListener("change", () => {
+        state.wakeLock = optWakeLock.checked;
+        savePrefs();
+        syncWakeLock();
+        showToast(state.wakeLock ? "Screen Wake Lock ON" : "Screen Wake Lock OFF");
+      });
+
+      optNightDim.addEventListener("change", () => {
+        state.autoNightDim = optNightDim.checked;
+        savePrefs();
+        renderCalendar();
+      });
+
+      optDimLevel.addEventListener("input", () => {
+        state.dimLevel = Number(optDimLevel.value);
+        dimPctLabel.textContent = state.dimLevel + "%";
+        savePrefs();
+        updateOrientationAndTheme();
+      });
+
+      optPinBar.addEventListener("change", () => {
+        state.pinBar = optPinBar.checked;
+        savePrefs();
+        showControlBar();
+      });
+
+      optPreview.addEventListener("change", () => {
+        state.preview = optPreview.checked ? "portrait" : "auto";
+        savePrefs();
+        renderCalendar();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        const k = e.key;
+        if (k === "1") { setMode(1); showControlBar(); }
+        else if (k === "2") { setMode(2); showControlBar(); }
+        else if (k === "4") { setMode(4); showControlBar(); }
+        else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); stepPage(-1); }
+        else if (k === "ArrowRight" || k === "PageDown") { e.preventDefault(); stepPage(1); }
+        else if (k === "t" || k === "T" || k === "Home" || k === "0") { jumpToToday(); }
+        else if (k === "p" || k === "P") { cycleTheme(); }
+        else if (k === "f" || k === "F") { toggleFullscreen(); }
+        else if (k === "r" || k === "R") {
+          state.preview = state.preview === "portrait" ? "auto" : "portrait";
+          savePrefs();
+          renderCalendar();
+        }
+        else if (k === "w" || k === "W") {
+          state.weekend = state.weekend === "frisat" ? "fri" : "frisat";
+          savePrefs();
+          renderCalendar();
+          showToast(state.weekend === "fri" ? "Weekend: Friday Only" : "Weekend: Fri + Sat");
+        }
+        else if (k === "h" || k === "H" || k === "?") {
+          settingsModal.classList.toggle("open");
+          if (!settingsModal.classList.contains("open")) showControlBar();
+        }
+        else if (k === "Escape") {
+          settingsModal.classList.remove("open");
+          showControlBar();
+        }
+      });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(renderCalendar, 120);
+      });
+
+      /* ===================================================================
+         10. AUTOMATIC MIDNIGHT PAGE TURN & NIGHT-DIM TICKER
+         =================================================================== */
+      setInterval(() => {
+        const now = new Date();
+        const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+        if (key !== state.lastTodayKey) {
+          const prevParts = state.lastTodayKey.split("-").map(Number);
+          const wasOnCurrentPage =
+            state.viewYear === prevParts[0] &&
+            state.viewMonth === alignStartMonth(prevParts[1], state.mode);
+
+          state.lastTodayKey = key;
+          if (wasOnCurrentPage) {
+            state.viewYear = now.getFullYear();
+            state.viewMonth = alignStartMonth(now.getMonth(), state.mode);
+          }
+          renderCalendar();
+        } else {
+          updateOrientationAndTheme();
+        }
+      }, 30000);
+
+      // Initial render
+      renderCalendar();
+      syncWakeLock();
+      showControlBar();
+    })();
+  </script>
+</body>
+</html>
