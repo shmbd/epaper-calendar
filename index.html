@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>E-Paper Calendar — কাগজের ক্যালেন্ডার</title>
-  <meta name="description" content="Offline English + Bangla Paper Wall Calendar (1, 2, or 4 months per page)" />
+  <title>বাংলা কাগজের ক্যালেন্ডার — E-Paper Calendar</title>
+  <meta name="description" content="Offline Bangla-primary Paper Wall Calendar with English sub-dates (1, 2, or 4 months per page)" />
   <meta name="theme-color" id="metaThemeColor" content="#F3EDE0" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Calendar" />
+  <meta name="apple-mobile-web-app-title" content="ক্যালেন্ডার" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 
   <style>
     /* =====================================================================
-       E-PAPER CALENDAR — 100% OFFLINE ENGLISH + BANGLA PAPER CALENDAR PWA
+       E-PAPER CALENDAR — BANGLA MAIN + ENGLISH SUB (100% OFFLINE PWA)
        Zero external assets or CDNs. Works offline on Android, iOS & Desktop.
        ===================================================================== */
     *, *::before, *::after {
@@ -38,7 +38,6 @@
       touch-action: pan-y;
     }
 
-    /* Theme variables scoped on .cal-shell */
     .cal-shell {
       --paper-bg: #F3EDE0;
       --paper-surface: #F7F2E7;
@@ -73,7 +72,6 @@
       transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* Classic Print White */
     .cal-shell[data-theme="classic"] {
       --paper-bg: #FAF9F5;
       --paper-surface: #FFFFFF;
@@ -91,7 +89,6 @@
       --grain-opacity: 0.028;
     }
 
-    /* Warm Vintage Newsprint / Sepia */
     .cal-shell[data-theme="sepia"] {
       --paper-bg: #E9DEC9;
       --paper-surface: #EFE5D3;
@@ -109,7 +106,6 @@
       --grain-opacity: 0.06;
     }
 
-    /* Night Dim */
     .cal-shell[data-theme="night"] {
       --paper-bg: #151412;
       --paper-surface: #1B1917;
@@ -137,7 +133,6 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Software screen dimmer overlay */
     .dim-overlay {
       pointer-events: none;
       position: fixed;
@@ -165,7 +160,6 @@
       gap: clamp(6px, 1.1vmin, 14px);
     }
 
-    /* Optional Desktop Portrait Preview Frame */
     .cal-shell[data-preview="portrait"] {
       background: #22201D;
       align-items: center;
@@ -179,7 +173,7 @@
       box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 18px 50px rgba(0,0,0,0.45);
     }
 
-    /* Top Masthead */
+    /* Top Masthead — Bangla Year Main, English Year Sub */
     .masthead {
       display: flex;
       align-items: baseline;
@@ -198,30 +192,29 @@
       flex-wrap: wrap;
     }
 
-    .masthead-year {
-      font-family: var(--font-en);
-      font-weight: 700;
-      font-size: clamp(19px, 3vmin, 38px);
-      letter-spacing: 0.03em;
-      line-height: 1;
-      color: var(--ink-primary);
-    }
-
     .masthead-bn-year {
       font-family: var(--font-bn);
+      font-weight: 800;
+      font-size: clamp(19px, 3vmin, 38px);
+      line-height: 1.05;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .masthead-en-year {
+      font-family: var(--font-en);
       font-weight: 700;
-      font-size: clamp(13px, 1.9vmin, 24px);
+      font-size: clamp(13px, 1.85vmin, 22px);
+      letter-spacing: 0.03em;
       color: var(--ink-red);
       line-height: 1.1;
       white-space: nowrap;
     }
 
-    .masthead-range {
-      font-family: var(--font-en-num);
-      font-size: clamp(11px, 1.35vmin, 16px);
+    .masthead-season {
+      font-family: var(--font-bn);
+      font-size: clamp(12px, 1.45vmin, 17px);
       font-weight: 600;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
       color: var(--ink-secondary);
       white-space: nowrap;
     }
@@ -242,6 +235,13 @@
     .today-pill strong {
       color: var(--ink-primary);
       font-weight: 700;
+    }
+
+    .today-pill .sub-en {
+      font-family: var(--font-en-num);
+      font-size: 0.9em;
+      color: var(--ink-secondary);
+      font-weight: 600;
     }
 
     .today-pill .sep {
@@ -288,7 +288,7 @@
       grid-template-rows: 1fr 1fr;
     }
 
-    /* Individual Month Card */
+    /* Individual Bangla Month Card */
     .month-card {
       background: var(--paper-surface);
       border: 1.5px solid var(--border-strong);
@@ -301,7 +301,7 @@
 
     .month-head {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       gap: 6px;
       padding: clamp(3px, 0.7vmin, 10px) clamp(6px, 1.1vmin, 14px);
@@ -310,19 +310,20 @@
       flex-shrink: 0;
     }
 
-    .month-title-en {
-      font-family: var(--font-en);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+    /* Main Month Title = Bangla */
+    .month-title-main {
+      font-family: var(--font-bn);
+      font-weight: 800;
       color: var(--ink-primary);
-      line-height: 1.1;
+      line-height: 1.15;
       white-space: nowrap;
     }
 
-    .month-title-bn {
-      font-family: var(--font-bn);
-      font-weight: 600;
+    /* Sub Month Title = English Span */
+    .month-title-sub {
+      font-family: var(--font-en);
+      font-weight: 700;
+      letter-spacing: 0.03em;
       color: var(--ink-red);
       line-height: 1.15;
       text-align: right;
@@ -331,14 +332,14 @@
       text-overflow: ellipsis;
     }
 
-    .mode-1 .month-title-en { font-size: clamp(19px, 3.1vmin, 40px); }
-    .mode-1 .month-title-bn { font-size: clamp(14px, 2.1vmin, 26px); }
-    .mode-2 .month-title-en { font-size: clamp(15px, 2.1vmin, 26px); }
-    .mode-2 .month-title-bn { font-size: clamp(12.5px, 1.55vmin, 19px); }
-    .mode-4 .month-title-en { font-size: clamp(12px, 1.7vmin, 21px); }
-    .mode-4 .month-title-bn { font-size: clamp(10.5px, 1.3vmin, 15px); }
+    .mode-1 .month-title-main { font-size: clamp(21px, 3.3vmin, 42px); }
+    .mode-1 .month-title-sub  { font-size: clamp(13.5px, 1.9vmin, 23px); }
+    .mode-2 .month-title-main { font-size: clamp(16px, 2.3vmin, 28px); }
+    .mode-2 .month-title-sub  { font-size: clamp(11.5px, 1.4vmin, 17px); }
+    .mode-4 .month-title-main { font-size: clamp(13px, 1.85vmin, 22px); }
+    .mode-4 .month-title-sub  { font-size: clamp(10px, 1.2vmin, 14.5px); }
 
-    /* Weekday Strip */
+    /* Weekday Strip — Bangla Top (Main), English Bottom (Sub) */
     .weekday-row {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -360,32 +361,32 @@
     }
     .weekday-cell:last-child { border-right: none; }
 
-    .weekday-cell .wd-en {
-      font-family: var(--font-en-num);
+    .weekday-cell .wd-main {
+      font-family: var(--font-bn);
       font-weight: 700;
-      letter-spacing: 0.03em;
       color: var(--ink-primary);
     }
-    .weekday-cell .wd-bn {
-      font-family: var(--font-bn);
+    .weekday-cell .wd-sub {
+      font-family: var(--font-en-num);
       font-weight: 600;
+      letter-spacing: 0.03em;
       color: var(--ink-muted);
     }
 
     .weekday-cell.is-weekend {
       background: var(--ink-red-soft);
     }
-    .weekday-cell.is-weekend .wd-en,
-    .weekday-cell.is-weekend .wd-bn {
+    .weekday-cell.is-weekend .wd-main,
+    .weekday-cell.is-weekend .wd-sub {
       color: var(--ink-red);
     }
 
-    .mode-1 .wd-en { font-size: clamp(11px, 1.5vmin, 19px); }
-    .mode-1 .wd-bn { font-size: clamp(11px, 1.4vmin, 17px); }
-    .mode-2 .wd-en { font-size: clamp(10.5px, 1.25vmin, 15px); }
-    .mode-2 .wd-bn { font-size: clamp(10px, 1.1vmin, 13.5px); }
-    .mode-4 .wd-en { font-size: clamp(9.5px, 1.0vmin, 13px); }
-    .mode-4 .wd-bn { font-size: clamp(9.5px, 0.95vmin, 12px); }
+    .mode-1 .wd-main { font-size: clamp(12.5px, 1.65vmin, 21px); }
+    .mode-1 .wd-sub  { font-size: clamp(10px, 1.15vmin, 14px); }
+    .mode-2 .wd-main { font-size: clamp(11.5px, 1.35vmin, 17px); }
+    .mode-2 .wd-sub  { font-size: clamp(9px, 1.0vmin, 12px); }
+    .mode-4 .wd-main { font-size: clamp(10.5px, 1.15vmin, 14px); }
+    .mode-4 .wd-sub  { font-size: clamp(8.5px, 0.85vmin, 11px); }
 
     /* Days Grid (6 rows × 7 cols) */
     .days-grid {
@@ -416,17 +417,17 @@
     .day-cell.is-weekend,
     .day-cell.is-holiday { background: var(--ink-red-soft); }
 
-    .day-en {
-      font-family: var(--font-en-num);
+    /* Primary Date Numeral = BANGLA (Big & Bold) */
+    .day-main {
+      font-family: var(--font-bn);
       font-weight: 700;
-      line-height: 1;
+      line-height: 1.02;
       color: var(--ink-primary);
-      font-variant-numeric: tabular-nums;
       z-index: 1;
     }
 
-    .day-cell.is-weekend .day-en,
-    .day-cell.is-holiday .day-en {
+    .day-cell.is-weekend .day-main,
+    .day-cell.is-holiday .day-main {
       color: var(--ink-red);
     }
 
@@ -451,40 +452,42 @@
       min-width: 0;
     }
 
-    .day-bn {
-      font-family: var(--font-bn);
+    /* Sub Date Numeral = ENGLISH (Bottom-right) */
+    .day-sub {
+      font-family: var(--font-en-num);
       font-weight: 600;
       line-height: 1;
       color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
       margin-left: auto;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .day-bn.bn-month-start {
+    .day-sub.en-month-start {
       color: var(--ink-primary);
       font-weight: 700;
     }
 
-    .day-cell.is-weekend .day-bn,
-    .day-cell.is-holiday .day-bn {
+    .day-cell.is-weekend .day-sub,
+    .day-cell.is-holiday .day-sub {
       color: var(--ink-red);
     }
 
     /* Generous responsive typography */
-    .mode-1 .day-en { font-size: clamp(22px, 5.2vmin, 64px); }
-    .mode-1 .day-bn { font-size: clamp(12.5px, 2.0vmin, 25px); }
+    .mode-1 .day-main { font-size: clamp(24px, 5.4vmin, 66px); }
+    .mode-1 .day-sub  { font-size: clamp(11.5px, 1.75vmin, 22px); }
     .mode-1 .day-holiday-tag { font-size: clamp(10px, 1.2vmin, 14px); }
 
-    .mode-2 .day-en { font-size: clamp(16px, 3.2vmin, 40px); }
-    .mode-2 .day-bn { font-size: clamp(11px, 1.4vmin, 18px); }
+    .mode-2 .day-main { font-size: clamp(18px, 3.4vmin, 42px); }
+    .mode-2 .day-sub  { font-size: clamp(10.5px, 1.3vmin, 16px); }
     .mode-2 .day-holiday-tag { display: none; }
 
     .mode-4 .day-cell {
       padding: clamp(2px, 0.3vmin, 5px) clamp(2px, 0.4vmin, 6px);
     }
-    .mode-4 .day-en { font-size: clamp(13px, 2.25vmin, 29px); }
-    .mode-4 .day-bn { font-size: clamp(9.5px, 1.1vmin, 14px); }
+    .mode-4 .day-main { font-size: clamp(14px, 2.35vmin, 30px); }
+    .mode-4 .day-sub  { font-size: clamp(9px, 1.05vmin, 13px); }
     .mode-4 .day-holiday-tag { display: none; }
 
     /* Small red dot indicator on 2M/4M views for public holidays */
@@ -523,20 +526,20 @@
        MOBILE PORTRAIT FINE-TUNING (Crisp 1M / 2M / 4M on 1 single screen)
        ===================================================================== */
     @media (max-width: 560px) {
-      .masthead-range { display: none; }
+      .masthead-season { display: none; }
 
       .mode-1 .day-holiday-tag { display: none; }
       .mode-1 .holiday-dot { display: inline-block; }
 
-      /* Compact centered stack for 4M on phone so 25px cells stay razor sharp */
+      /* Compact centered stack for 4M on phone */
       .mode-4 .month-head {
         padding: 3px 5px;
       }
-      .mode-4 .month-title-en { font-size: 12px; }
-      .mode-4 .month-title-bn { font-size: 10px; }
+      .mode-4 .month-title-main { font-size: 13px; }
+      .mode-4 .month-title-sub  { font-size: 9.5px; }
       .mode-4 .weekday-cell { padding: 2px 0; }
-      .mode-4 .wd-en { font-size: 9px; letter-spacing: 0; }
-      .mode-4 .wd-bn { font-size: 9px; }
+      .mode-4 .wd-main { font-size: 9.5px; }
+      .mode-4 .wd-sub  { font-size: 8px; letter-spacing: 0; }
 
       .mode-4 .day-cell {
         padding: 1px 0;
@@ -544,14 +547,14 @@
         justify-content: center;
         gap: 1px;
       }
-      .mode-4 .day-en { font-size: 13px; }
+      .mode-4 .day-main { font-size: 14px; }
       .mode-4 .day-bottom {
         justify-content: center;
         align-items: center;
       }
-      .mode-4 .day-bn {
+      .mode-4 .day-sub {
         margin-left: 0;
-        font-size: 9.5px;
+        font-size: 9px;
       }
       .mode-4 .holiday-dot {
         position: absolute;
@@ -567,7 +570,7 @@
     }
 
     /* =====================================================================
-       BOTTOM HOLIDAY LEGEND STRIP (Full width, clear, zero clipping)
+       BOTTOM HOLIDAY LEGEND STRIP (Full width, clear, Bangla Main + En Sub)
        ===================================================================== */
     .holiday-footer {
       flex-shrink: 0;
@@ -576,7 +579,7 @@
       border-top: 1px solid var(--border-line);
       font-family: var(--font-bn);
       font-size: clamp(12px, 1.45vmin, 16px);
-      line-height: 1.4;
+      line-height: 1.42;
       color: var(--ink-primary);
     }
 
@@ -589,7 +592,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 4px 16px;
+      gap: 4px 18px;
     }
 
     .holiday-item {
@@ -600,9 +603,16 @@
     }
 
     .holiday-item .h-date {
-      font-family: var(--font-en-num);
       color: var(--ink-red);
       font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .holiday-item .h-en-sub {
+      font-family: var(--font-en-num);
+      font-size: 0.85em;
+      color: var(--ink-muted);
+      font-weight: 600;
       white-space: nowrap;
     }
 
@@ -612,7 +622,7 @@
     }
 
     /* =====================================================================
-       AUTO-HIDING BOTTOM FLOATING CONTROL DOCK (Thumb-friendly on Phone)
+       AUTO-HIDING BOTTOM FLOATING CONTROL DOCK
        ===================================================================== */
     .control-bar {
       position: fixed;
@@ -630,7 +640,7 @@
       background: var(--toolbar-bg);
       color: var(--toolbar-text);
       box-shadow: 0 10px 30px rgba(0,0,0,0.32);
-      font-family: var(--font-en-num);
+      font-family: var(--font-bn);
       font-size: 13px;
       max-width: calc(100vw - 16px);
       overflow-x: auto;
@@ -699,7 +709,6 @@
       gap: 4px;
     }
 
-    /* Toast feedback pill */
     .toast-pill {
       position: fixed;
       top: max(14px, calc(env(safe-area-inset-top) + 10px));
@@ -710,8 +719,8 @@
       color: var(--toolbar-text);
       padding: 7px 14px;
       border-radius: 999px;
-      font-family: var(--font-en-num);
-      font-size: 12.5px;
+      font-family: var(--font-bn);
+      font-size: 13px;
       font-weight: 500;
       opacity: 0;
       pointer-events: none;
@@ -748,7 +757,7 @@
       max-height: 88dvh;
       overflow-y: auto;
       padding: 18px 20px;
-      font-family: var(--font-en-num);
+      font-family: var(--font-bn);
       box-shadow: 0 20px 50px rgba(0,0,0,0.36);
     }
 
@@ -762,8 +771,8 @@
     }
 
     .modal-head h2 {
-      font-family: var(--font-en);
       font-size: 18px;
+      font-weight: 700;
     }
 
     .modal-close {
@@ -792,6 +801,7 @@
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+      font-family: var(--font-en-num);
     }
     .swatch-btn[data-swatch="warm"]    { background: #F3EDE0; color: #1D1A16; }
     .swatch-btn[data-swatch="classic"] { background: #FAF9F5; color: #141414; }
@@ -809,7 +819,7 @@
       gap: 12px;
       padding: 10px 0;
       border-bottom: 1px solid var(--border-subtle);
-      font-size: 13px;
+      font-size: 13.5px;
     }
 
     .setting-row label {
@@ -832,6 +842,7 @@
       color: var(--ink-primary);
       font-size: 12.5px;
       font-weight: 600;
+      font-family: var(--font-bn);
     }
 
     .desktop-only { display: flex; }
@@ -845,6 +856,7 @@
       gap: 6px 12px;
       margin-top: 10px;
       font-size: 12px;
+      font-family: var(--font-en-num);
     }
 
     .shortcut-item {
@@ -878,9 +890,9 @@
     <main id="pageFrame" class="page-frame">
       <header class="masthead">
         <div class="masthead-left">
-          <span id="mastheadYear" class="masthead-year">2026</span>
           <span id="mastheadBnYear" class="masthead-bn-year">১৪৩৩ বঙ্গাব্দ</span>
-          <span id="mastheadRange" class="masthead-range"></span>
+          <span id="mastheadEnYear" class="masthead-en-year">2026–2027</span>
+          <span id="mastheadSeason" class="masthead-season"></span>
         </div>
         <div class="masthead-right">
           <div id="todayBanner" class="today-pill"></div>
@@ -896,25 +908,25 @@
 
     <!-- Auto-hiding bottom floating control dock -->
     <nav id="controlBar" class="control-bar" aria-label="Calendar Controls">
-      <div class="ctrl-group" role="group" aria-label="Months per page">
-        <button class="ctrl-btn" data-mode="1" title="1 Month (Key: 1)">1M</button>
-        <button class="ctrl-btn" data-mode="2" title="2 Months (Key: 2)">2M</button>
-        <button class="ctrl-btn" data-mode="4" title="4 Months (Key: 4)">4M</button>
+      <div class="ctrl-group" role="group" aria-label="পৃষ্ঠায় মাস সংখ্যা">
+        <button class="ctrl-btn" data-mode="1" title="১ মাস (Key: 1)">১ মাস</button>
+        <button class="ctrl-btn" data-mode="2" title="২ মাস (Key: 2)">২ মাস</button>
+        <button class="ctrl-btn" data-mode="4" title="৪ মাস (Key: 4)">৪ মাস</button>
       </div>
 
       <span class="ctrl-divider"></span>
 
       <div class="ctrl-group">
-        <button id="btnPrev" class="ctrl-btn" aria-label="Previous Page" title="Previous (←)">◀</button>
-        <button id="btnToday" class="ctrl-btn" title="Jump to Today (T)">Today</button>
-        <button id="btnNext" class="ctrl-btn" aria-label="Next Page" title="Next (→)">▶</button>
+        <button id="btnPrev" class="ctrl-btn" aria-label="আগের পাতা" title="আগের পাতা (←)">◀</button>
+        <button id="btnToday" class="ctrl-btn" title="আজকের তারিখ (T)">আজ</button>
+        <button id="btnNext" class="ctrl-btn" aria-label="পরের পাতা" title="পরের পাতা (→)">▶</button>
       </div>
 
       <span class="ctrl-divider"></span>
 
       <div class="ctrl-group">
-        <button id="btnInstall" class="ctrl-btn install-btn" title="Install as Home Screen App">Install</button>
-        <button id="btnSettings" class="ctrl-btn" aria-label="Settings" title="Settings (H)">⚙</button>
+        <button id="btnInstall" class="ctrl-btn install-btn" title="Install as App">Install</button>
+        <button id="btnSettings" class="ctrl-btn" aria-label="সেটিংস" title="Settings (H)">⚙</button>
       </div>
     </nav>
 
@@ -924,12 +936,12 @@
     <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-box">
         <div class="modal-head">
-          <h2 id="modalTitle">Calendar Settings</h2>
+          <h2 id="modalTitle">ক্যালেন্ডার সেটিংস</h2>
           <button id="btnCloseModal" class="modal-close" aria-label="Close">✕</button>
         </div>
 
         <div style="padding-bottom:10px;border-bottom:1px solid var(--border-subtle);">
-          <div style="font-size:13px;font-weight:600;">Paper Style (কাগজের ধরন)</div>
+          <div style="font-size:13.5px;font-weight:600;">কাগজের রং (Paper Style)</div>
           <div class="theme-swatches">
             <button class="swatch-btn" data-swatch="warm">Warm</button>
             <button class="swatch-btn" data-swatch="classic">White</button>
@@ -940,43 +952,43 @@
 
         <div class="setting-row">
           <div>
-            <label for="optWeekend">Weekend Red (সাপ্তাহিক ছুটি)</label>
-            <small>Bangladesh govt/office standard is Fri &amp; Sat</small>
+            <label for="optWeekend">সাপ্তাহিক ছুটি (লাল)</label>
+            <small>শুক্র ও শনি অথবা শুধু শুক্রবার</small>
           </div>
           <select id="optWeekend" class="setting-select">
-            <option value="frisat">Fri + Sat</option>
-            <option value="fri">Fri Only</option>
+            <option value="frisat">শুক্র ও শনি</option>
+            <option value="fri">শুধু শুক্রবার</option>
           </select>
         </div>
 
         <div class="setting-row">
           <div>
-            <label for="optWakeLock">Keep Screen On (Desk / Wall Test)</label>
-            <small>Prevents screen sleep while open</small>
+            <label for="optWakeLock">স্ক্রিন চালু রাখুন (Keep Screen On)</label>
+            <small>টেবিল বা দেয়ালে রেখে টেস্ট করার জন্য</small>
           </div>
           <input id="optWakeLock" type="checkbox" style="width:20px;height:20px;cursor:pointer;" />
         </div>
 
         <div class="setting-row">
           <div>
-            <label for="optNightDim">Auto Night Dim (11 PM – 6 AM)</label>
-            <small>Switches to gentle dark paper at night</small>
+            <label for="optNightDim">অটো নাইট ডিম (রাত ১১টা – সকাল ৬টা)</label>
+            <small>রাতে চোখ বাঁচাতে নিজে থেকেই হালকা ডার্ক হবে</small>
           </div>
           <input id="optNightDim" type="checkbox" style="width:20px;height:20px;cursor:pointer;" />
         </div>
 
         <div class="setting-row">
           <div>
-            <label for="optDimLevel">Extra Screen Dimmer</label>
-            <small>Reduces screen glow (<span id="dimPctLabel">0%</span>)</small>
+            <label for="optDimLevel">এক্সট্রা স্ক্রিন ডিমার</label>
+            <small>ব্রাইটনেস কমানোর জন্য (<span id="dimPctLabel">0%</span>)</small>
           </div>
           <input id="optDimLevel" type="range" min="0" max="65" step="5" value="0" style="width:120px;cursor:pointer;" />
         </div>
 
         <div class="setting-row">
           <div>
-            <label for="optPinBar">Always Show Control Bar</label>
-            <small>Turn OFF for clean paper look (tap to show)</small>
+            <label for="optPinBar">কন্ট্রোল বার সবসময় দেখান</label>
+            <small>বন্ধ রাখলে ট্যাপ করলেই কেবল বার আসবে</small>
           </div>
           <input id="optPinBar" type="checkbox" style="width:20px;height:20px;cursor:pointer;" />
         </div>
@@ -984,23 +996,23 @@
         <div class="setting-row desktop-only">
           <div>
             <label for="optPreview">Portrait Wall Frame Preview</label>
-            <small>Simulate a vertical wall calendar on horizontal laptop</small>
+            <small>ল্যাপটপে লম্বা দেয়াল ক্যালেন্ডারের প্রিভিউ</small>
           </div>
           <input id="optPreview" type="checkbox" style="width:20px;height:20px;cursor:pointer;" />
         </div>
 
-        <div style="margin-top:12px;font-size:12px;color:var(--ink-secondary);line-height:1.5;">
-          <strong>Phone Controls:</strong> Swipe Left / Right to turn pages • Tap anywhere to show or hide controls.
+        <div style="margin-top:12px;font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">
+          <strong>মোবাইল ব্যবহার:</strong> ডানে বা বামে সোয়াইপ করে পাতা উল্টান • স্ক্রিনে ট্যাপ করে বার দেখান বা লুকান।
         </div>
 
         <div class="desktop-only" style="flex-direction:column;margin-top:12px;">
-          <strong style="font-size:12.5px;">Laptop / Wireless Remote Keys</strong>
+          <strong style="font-size:12.5px;">ল্যাপটপ / রিমোট শর্টকাট</strong>
           <div class="shortcut-grid">
-            <div class="shortcut-item"><kbd>1</kbd><kbd>2</kbd><kbd>4</kbd> Months per page</div>
-            <div class="shortcut-item"><kbd>←</kbd><kbd>→</kbd> Prev / Next page</div>
-            <div class="shortcut-item"><kbd>T</kbd> Jump to Today</div>
-            <div class="shortcut-item"><kbd>P</kbd> Cycle Paper Theme</div>
-            <div class="shortcut-item"><kbd>F</kbd> Fullscreen</div>
+            <div class="shortcut-item"><kbd>1</kbd><kbd>2</kbd><kbd>4</kbd> মাস নির্বাচন</div>
+            <div class="shortcut-item"><kbd>←</kbd><kbd>→</kbd> আগের / পরের পাতা</div>
+            <div class="shortcut-item"><kbd>T</kbd> আজকের তারিখ</div>
+            <div class="shortcut-item"><kbd>P</kbd> কাগজের রং</div>
+            <div class="shortcut-item"><kbd>F</kbd> ফুলস্ক্রিন</div>
             <div class="shortcut-item"><kbd>R</kbd> Portrait Preview</div>
           </div>
         </div>
@@ -1014,6 +1026,7 @@
 
       /* ===================================================================
          1. BANGLA CALENDAR ENGINE (Official Bangla Academy 2019 Rules)
+            Bangla-Primary: Both Gregorian <-> Bangla conversions offline.
          =================================================================== */
       const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
       const EN_MONTHS = [
@@ -1028,19 +1041,32 @@
         "বৈশাখ", "জ্যৈষ্ঠ", "আষাঢ়", "শ্রাবণ", "ভাদ্র", "আশ্বিন",
         "কার্তিক", "অগ্রহায়ণ", "পৌষ", "মাঘ", "ফাল্গুন", "চৈত্র"
       ];
-      const BN_MONTHS_SHORT = [
-        "বৈশাখ", "জ্যৈষ্ঠ", "আষাঢ়", "শ্রাবণ", "ভাদ্র", "আশ্বিন",
-        "কার্তিক", "অগ্রঃ", "পৌষ", "মাঘ", "ফাল্গুন", "চৈত্র"
-      ];
       const BN_SEASONS = [
-        "গ্রীষ্ম", "গ্রীষ্ম", "বর্ষা", "বর্ষা", "শরৎ", "শরৎ",
-        "হেমন্ত", "হেমন্ত", "শীত", "শীত", "বসন্ত", "বসন্ত"
+        "গ্রীষ্মকাল", "গ্রীষ্মকাল", "বর্ষাকাল", "বর্ষাকাল",
+        "শরৎকাল", "শরৎকাল", "হেমন্তকাল", "হেমন্তকাল",
+        "শীতকাল", "শীতকাল", "বসন্তকাল", "বসন্তকাল"
       ];
-      const WEEKDAYS_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-      const WEEKDAYS_EN_TINY = ["S", "M", "T", "W", "T", "F", "S"];
       const WEEKDAYS_BN = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"];
       const WEEKDAYS_BN_TINY = ["র", "সো", "ম", "বু", "বৃ", "শু", "শ"];
       const WEEKDAYS_BN_FULL = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+      const WEEKDAYS_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      const WEEKDAYS_EN_TINY = ["S", "M", "T", "W", "T", "F", "S"];
+
+      // Official 2019 Bangla Academy start dates in Gregorian calendar
+      const BN_MONTH_STARTS = [
+        { gm0: 3, gd: 14, yOff: 593 },  // 0: বৈশাখ (Apr 14)
+        { gm0: 4, gd: 15, yOff: 593 },  // 1: জ্যৈষ্ঠ (May 15)
+        { gm0: 5, gd: 15, yOff: 593 },  // 2: আষাঢ় (Jun 15)
+        { gm0: 6, gd: 16, yOff: 593 },  // 3: শ্রাবণ (Jul 16)
+        { gm0: 7, gd: 16, yOff: 593 },  // 4: ভাদ্র (Aug 16)
+        { gm0: 8, gd: 16, yOff: 593 },  // 5: আশ্বিন (Sep 16)
+        { gm0: 9, gd: 17, yOff: 593 },  // 6: কার্তিক (Oct 17)
+        { gm0: 10, gd: 16, yOff: 593 }, // 7: অগ্রহায়ণ (Nov 16)
+        { gm0: 11, gd: 16, yOff: 593 }, // 8: পৌষ (Dec 16)
+        { gm0: 0, gd: 15, yOff: 594 },  // 9: মাঘ (Jan 15)
+        { gm0: 1, gd: 14, yOff: 594 },  // 10: ফাল্গুন (Feb 14)
+        { gm0: 2, gd: 15, yOff: 594 }   // 11: চৈত্র (Mar 15)
+      ];
 
       const THEME_HEX = {
         warm: "#F3EDE0",
@@ -1055,6 +1081,17 @@
 
       function isLeapYear(y) {
         return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      }
+
+      function getBanglaMonthDays(bnYear, bnMonthIdx) {
+        if (bnMonthIdx <= 5) return 31;
+        if (bnMonthIdx === 10) return isLeapYear(bnYear + 594) ? 30 : 29;
+        return 30;
+      }
+
+      function banglaToGregorian(bnYear, bnMonthIdx, bnDay) {
+        const s = BN_MONTH_STARTS[bnMonthIdx];
+        return new Date(bnYear + s.yOff, s.gm0, s.gd + (bnDay - 1));
       }
 
       function toBanglaDate(gy, gm, gd) {
@@ -1103,7 +1140,6 @@
           year: bnYear,
           monthIndex: bnMonthIdx,
           monthName: BN_MONTHS[bnMonthIdx],
-          monthShort: BN_MONTHS_SHORT[bnMonthIdx],
           season: BN_SEASONS[bnMonthIdx],
           day: bnDay
         };
@@ -1166,16 +1202,16 @@
 
       function pad2(n) { return n < 10 ? "0" + n : String(n); }
 
-      function getHoliday(y, m1, d) {
-        const fullKey = `${y}-${pad2(m1)}-${pad2(d)}`;
+      function getHoliday(gy, gm1, gd) {
+        const fullKey = `${gy}-${pad2(gm1)}-${pad2(gd)}`;
         if (DATED_HOLIDAYS[fullKey]) return DATED_HOLIDAYS[fullKey];
-        const mmdd = `${pad2(m1)}-${pad2(d)}`;
+        const mmdd = `${pad2(gm1)}-${pad2(gd)}`;
         if (FIXED_HOLIDAYS[mmdd]) return FIXED_HOLIDAYS[mmdd];
         return null;
       }
 
       /* ===================================================================
-         3. STATE & PERSISTENCE
+         3. STATE & PERSISTENCE (Bangla Year & Month Driven!)
          =================================================================== */
       const STORAGE_KEY = "epaper_calendar_pwa_v1";
       const THEMES = ["warm", "classic", "sepia", "night"];
@@ -1204,8 +1240,20 @@
         } catch (_) {}
       }
 
+      function alignStartMonth(month0, mode) {
+        return Math.floor(month0 / mode) * mode;
+      }
+
+      function addBanglaMonths(bnYear, bnMonth0, delta) {
+        const total = bnYear * 12 + bnMonth0 + delta;
+        const y = Math.floor(total / 12);
+        const m = ((total % 12) + 12) % 12;
+        return { bnYear: y, bnMonth0: m };
+      }
+
       const saved = loadPrefs();
       const nowInit = new Date();
+      const todayBnInit = toBanglaDate(nowInit.getFullYear(), nowInit.getMonth() + 1, nowInit.getDate());
       const defaultMode = window.innerWidth <= 640 ? 1 : 4;
 
       const state = {
@@ -1217,16 +1265,10 @@
         dimLevel: typeof saved.dimLevel === "number" ? saved.dimLevel : 0,
         pinBar: Boolean(saved.pinBar),
         preview: saved.preview === "portrait" ? "portrait" : "auto",
-        viewYear: nowInit.getFullYear(),
-        viewMonth: nowInit.getMonth(),
+        viewBnYear: todayBnInit.year,
+        viewBnMonth: alignStartMonth(todayBnInit.monthIndex, [1, 2, 4].includes(saved.mode) ? saved.mode : defaultMode),
         lastTodayKey: `${nowInit.getFullYear()}-${nowInit.getMonth()}-${nowInit.getDate()}`
       };
-
-      function alignStartMonth(month0, mode) {
-        return Math.floor(month0 / mode) * mode;
-      }
-
-      state.viewMonth = alignStartMonth(nowInit.getMonth(), state.mode);
 
       /* ===================================================================
          4. DOM REFS
@@ -1236,9 +1278,9 @@
       const dimOverlay = document.getElementById("dimOverlay");
       const pageFrame = document.getElementById("pageFrame");
       const controlBar = document.getElementById("controlBar");
-      const mastheadYear = document.getElementById("mastheadYear");
       const mastheadBnYear = document.getElementById("mastheadBnYear");
-      const mastheadRange = document.getElementById("mastheadRange");
+      const mastheadEnYear = document.getElementById("mastheadEnYear");
+      const mastheadSeason = document.getElementById("mastheadSeason");
       const todayBanner = document.getElementById("todayBanner");
       const monthsGrid = document.getElementById("monthsGrid");
       const holidayFooterEl = document.getElementById("holidayFooter");
@@ -1268,7 +1310,7 @@
       }
 
       /* ===================================================================
-         5. WAKE LOCK (Keep Screen On for Desk / Wall Testing)
+         5. WAKE LOCK
          =================================================================== */
       let wakeLockSentinel = null;
 
@@ -1278,27 +1320,21 @@
           try {
             if (!wakeLockSentinel) {
               wakeLockSentinel = await navigator.wakeLock.request("screen");
-              wakeLockSentinel.addEventListener("release", () => {
-                wakeLockSentinel = null;
-              });
+              wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
             }
           } catch (_) {}
         } else if (wakeLockSentinel) {
-          try {
-            await wakeLockSentinel.release();
-          } catch (_) {}
+          try { await wakeLockSentinel.release(); } catch (_) {}
           wakeLockSentinel = null;
         }
       }
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && state.wakeLock) {
-          syncWakeLock();
-        }
+        if (document.visibilityState === "visible" && state.wakeLock) syncWakeLock();
       });
 
       /* ===================================================================
-         6. RENDER ENGINE
+         6. RENDER ENGINE (BANGLA PRIMARY + ENGLISH SUB)
          =================================================================== */
       function isWeekendDay(dow) {
         return state.weekend === "fri" ? dow === 5 : (dow === 5 || dow === 6);
@@ -1329,55 +1365,52 @@
         dimOverlay.style.opacity = (totalDim / 100).toFixed(2);
       }
 
-      function renderMonthCard(year, month0, todayObj, collectedHolidays) {
+      function renderBanglaMonthCard(bnYear, bnMonth0, todayObj, collectedHolidays) {
         const card = document.createElement("article");
         card.className = "month-card";
 
         const tiny4M = isTinyFourMonthPhone();
-        const daysInMonth = new Date(year, month0 + 1, 0).getDate();
-        const firstDow = new Date(year, month0, 1).getDay();
+        const daysInBnMonth = getBanglaMonthDays(bnYear, bnMonth0);
+        const firstGreg = banglaToGregorian(bnYear, bnMonth0, 1);
+        const lastGreg = banglaToGregorian(bnYear, bnMonth0, daysInBnMonth);
+        const firstDow = firstGreg.getDay(); // 0=রবি .. 6=শনি
 
-        const firstBn = toBanglaDate(year, month0 + 1, 1);
-        const lastBn = toBanglaDate(year, month0 + 1, daysInMonth);
-
-        let bnHeaderStr;
+        // English sub-header span (e.g. "Dec 2026 – Jan 2027" or "Apr – May 2026")
+        let enSpanStr;
         if (tiny4M) {
-          bnHeaderStr = `${firstBn.monthShort}–${lastBn.monthShort}`;
-        } else if (firstBn.year === lastBn.year) {
-          bnHeaderStr = `${firstBn.monthName} – ${lastBn.monthName} ${toBnDigits(lastBn.year)}`;
+          enSpanStr = `${EN_MONTHS_SHORT[firstGreg.getMonth()]}–${EN_MONTHS_SHORT[lastGreg.getMonth()]}`;
+        } else if (firstGreg.getFullYear() === lastGreg.getFullYear()) {
+          enSpanStr = `${EN_MONTHS_SHORT[firstGreg.getMonth()]} – ${EN_MONTHS_SHORT[lastGreg.getMonth()]} ${lastGreg.getFullYear()}`;
         } else {
-          bnHeaderStr = `${firstBn.monthName} ${toBnDigits(firstBn.year)} – ${lastBn.monthName} ${toBnDigits(lastBn.year)}`;
-        }
-        if (state.mode === 1) {
-          bnHeaderStr += ` (${lastBn.season})`;
+          enSpanStr = `${EN_MONTHS_SHORT[firstGreg.getMonth()]} ${firstGreg.getFullYear()} – ${EN_MONTHS_SHORT[lastGreg.getMonth()]} ${lastGreg.getFullYear()}`;
         }
 
-        const monthTitleEn = tiny4M
-          ? EN_MONTHS_SHORT[month0]
-          : `${EN_MONTHS[month0]}${state.mode === 1 ? " " + year : ""}`;
+        const bnTitleMain = state.mode === 1
+          ? `${BN_MONTHS[bnMonth0]} ${toBnDigits(bnYear)}`
+          : BN_MONTHS[bnMonth0];
 
         const head = document.createElement("div");
         head.className = "month-head";
         head.innerHTML =
-          `<div class="month-title-en">${monthTitleEn}</div>` +
-          `<div class="month-title-bn">${bnHeaderStr}</div>`;
+          `<div class="month-title-main">${bnTitleMain}</div>` +
+          `<div class="month-title-sub">${enSpanStr}</div>`;
         card.appendChild(head);
 
-        // Weekday Strip
+        // Weekday Strip: Bangla Main (top), English Sub (bottom)
         const wdRow = document.createElement("div");
         wdRow.className = "weekday-row";
-        const wdEnArr = tiny4M ? WEEKDAYS_EN_TINY : WEEKDAYS_EN;
         const wdBnArr = tiny4M ? WEEKDAYS_BN_TINY : WEEKDAYS_BN;
+        const wdEnArr = tiny4M ? WEEKDAYS_EN_TINY : WEEKDAYS_EN;
 
         for (let i = 0; i < 7; i++) {
           const wd = document.createElement("div");
           wd.className = "weekday-cell" + (isWeekendDay(i) ? " is-weekend" : "");
-          wd.innerHTML = `<span class="wd-en">${wdEnArr[i]}</span><span class="wd-bn">${wdBnArr[i]}</span>`;
+          wd.innerHTML = `<span class="wd-main">${wdBnArr[i]}</span><span class="wd-sub">${wdEnArr[i]}</span>`;
           wdRow.appendChild(wd);
         }
         card.appendChild(wdRow);
 
-        // 42-cell Grid (6 × 7)
+        // 42-cell Grid (6 rows × 7 cols)
         const grid = document.createElement("div");
         grid.className = "days-grid";
 
@@ -1386,19 +1419,23 @@
         const todayD = todayObj.getDate();
 
         for (let slot = 0; slot < 42; slot++) {
-          const dayNum = slot - firstDow + 1;
+          const bnDay = slot - firstDow + 1;
           const cell = document.createElement("div");
 
-          if (dayNum < 1 || dayNum > daysInMonth) {
+          if (bnDay < 1 || bnDay > daysInBnMonth) {
             cell.className = "day-cell empty";
             grid.appendChild(cell);
             continue;
           }
 
-          const dow = slot % 7;
-          const bn = toBanglaDate(year, month0 + 1, dayNum);
-          const holiday = getHoliday(year, month0 + 1, dayNum);
-          const isToday = (year === todayY && month0 === todayM && dayNum === todayD);
+          const gDate = banglaToGregorian(bnYear, bnMonth0, bnDay);
+          const gy = gDate.getFullYear();
+          const gm0 = gDate.getMonth();
+          const gd = gDate.getDate();
+          const dow = gDate.getDay();
+
+          const holiday = getHoliday(gy, gm0 + 1, gd);
+          const isToday = (gy === todayY && gm0 === todayM && gd === todayD);
           const weekend = isWeekendDay(dow);
 
           cell.className = "day-cell"
@@ -1407,18 +1444,21 @@
             + (isToday ? " is-today" : "");
 
           if (holiday) {
-            cell.title = `${dayNum} ${EN_MONTHS[month0]} (${toBnDigits(bn.day)} ${bn.monthName}) — ${holiday}`;
+            cell.title = `${toBnDigits(bnDay)} ${BN_MONTHS[bnMonth0]} (${gd} ${EN_MONTHS[gm0]}) — ${holiday}`;
             collectedHolidays.push({
-              dateShort: `${dayNum} ${EN_MONTHS_SHORT[month0]}`,
+              bnDateShort: `${toBnDigits(bnDay)} ${BN_MONTHS[bnMonth0]}`,
+              enDateShort: `${gd} ${EN_MONTHS_SHORT[gm0]}`,
               name: holiday
             });
           }
 
-          const enEl = document.createElement("div");
-          enEl.className = "day-en";
-          enEl.textContent = String(dayNum);
-          cell.appendChild(enEl);
+          // BIG Primary Date = Bangla numeral
+          const mainEl = document.createElement("div");
+          mainEl.className = "day-main";
+          mainEl.textContent = toBnDigits(bnDay);
+          cell.appendChild(mainEl);
 
+          // Bottom row: holiday tag/dot + English sub-date
           const bot = document.createElement("div");
           bot.className = "day-bottom";
 
@@ -1433,12 +1473,12 @@
             bot.appendChild(hTag);
           }
 
-          const bnEl = document.createElement("span");
-          bnEl.className = "day-bn" + (bn.day === 1 ? " bn-month-start" : "");
-          bnEl.textContent = (bn.day === 1 && state.mode === 1 && window.innerWidth > 420)
-            ? `${toBnDigits(bn.day)} ${bn.monthName}`
-            : toBnDigits(bn.day);
-          bot.appendChild(bnEl);
+          const subEl = document.createElement("span");
+          subEl.className = "day-sub" + (gd === 1 ? " en-month-start" : "");
+          subEl.textContent = (gd === 1 && !tiny4M && (state.mode === 1 || (state.mode === 2 && window.innerWidth > 420)))
+            ? `${gd} ${EN_MONTHS_SHORT[gm0]}`
+            : String(gd);
+          bot.appendChild(subEl);
 
           cell.appendChild(bot);
           grid.appendChild(cell);
@@ -1452,7 +1492,7 @@
         const now = new Date();
         updateOrientationAndTheme();
 
-        // Sync UI states
+        // Sync UI controls
         document.querySelectorAll("[data-mode]").forEach(btn => {
           btn.classList.toggle("active", Number(btn.dataset.mode) === state.mode);
         });
@@ -1467,43 +1507,44 @@
         optPinBar.checked = state.pinBar;
         optPreview.checked = state.preview === "portrait";
 
-        // Visible months
+        // Visible Bangla months
         const months = [];
         for (let i = 0; i < state.mode; i++) {
-          const d = new Date(state.viewYear, state.viewMonth + i, 1);
-          months.push({ year: d.getFullYear(), month0: d.getMonth() });
+          months.push(addBanglaMonths(state.viewBnYear, state.viewBnMonth, i));
         }
 
         const firstM = months[0];
         const lastM = months[months.length - 1];
-        mastheadYear.textContent = firstM.year === lastM.year
-          ? String(firstM.year)
-          : `${firstM.year}–${lastM.year}`;
 
-        const bnStart = toBanglaDate(firstM.year, firstM.month0 + 1, 1);
-        const lastDay = new Date(lastM.year, lastM.month0 + 1, 0).getDate();
-        const bnEnd = toBanglaDate(lastM.year, lastM.month0 + 1, lastDay);
+        // Masthead: Bangla Year Main, Gregorian Year Sub, Season
+        mastheadBnYear.textContent = firstM.bnYear === lastM.bnYear
+          ? `${toBnDigits(firstM.bnYear)} বঙ্গাব্দ`
+          : `${toBnDigits(firstM.bnYear)}–${toBnDigits(lastM.bnYear)} বঙ্গাব্দ`;
 
-        mastheadBnYear.textContent = bnStart.year === bnEnd.year
-          ? `${toBnDigits(bnStart.year)} বঙ্গাব্দ`
-          : `${toBnDigits(bnStart.year)}–${toBnDigits(bnEnd.year)} বঙ্গাব্দ`;
+        const gStart = banglaToGregorian(firstM.bnYear, firstM.bnMonth0, 1);
+        const gEnd = banglaToGregorian(lastM.bnYear, lastM.bnMonth0, getBanglaMonthDays(lastM.bnYear, lastM.bnMonth0));
+        mastheadEnYear.textContent = gStart.getFullYear() === gEnd.getFullYear()
+          ? String(gStart.getFullYear())
+          : `${gStart.getFullYear()}–${gEnd.getFullYear()}`;
 
-        mastheadRange.textContent = state.mode === 1
-          ? ""
-          : `${EN_MONTHS_SHORT[firstM.month0]} – ${EN_MONTHS_SHORT[lastM.month0]}`;
+        if (state.mode === 1 || (state.mode === 2 && BN_SEASONS[firstM.bnMonth0] === BN_SEASONS[lastM.bnMonth0])) {
+          mastheadSeason.textContent = `• ${BN_SEASONS[firstM.bnMonth0]}`;
+        } else {
+          mastheadSeason.textContent = `• ${BN_MONTHS[firstM.bnMonth0]} – ${BN_MONTHS[lastM.bnMonth0]}`;
+        }
 
-        // Live Today Banner (Compact on narrow phones, full on wide screens)
+        // Live Today Banner — Bangla First & Primary, English Sub
         const todayBn = toBanglaDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
         if (window.innerWidth <= 500) {
           todayBanner.innerHTML =
-            `<strong>${now.getDate()} ${EN_MONTHS_SHORT[now.getMonth()]}</strong>` +
+            `<strong>${toBnDigits(todayBn.day)} ${todayBn.monthName}</strong>` +
             `<span class="sep">•</span>` +
-            `<strong>${toBnDigits(todayBn.day)} ${todayBn.monthName}</strong>`;
+            `<span class="sub-en">${now.getDate()} ${EN_MONTHS_SHORT[now.getMonth()]}</span>`;
         } else {
           todayBanner.innerHTML =
-            `আজ: <strong>${WEEKDAYS_BN_FULL[now.getDay()]}, ${now.getDate()} ${EN_MONTHS_SHORT[now.getMonth()]} ${now.getFullYear()}</strong>` +
+            `আজ: <strong>${WEEKDAYS_BN_FULL[now.getDay()]}, ${toBnDigits(todayBn.day)} ${todayBn.monthName} ${toBnDigits(todayBn.year)}</strong>` +
             `<span class="sep">•</span>` +
-            `<strong>${toBnDigits(todayBn.day)} ${todayBn.monthName} ${toBnDigits(todayBn.year)}</strong>`;
+            `<span class="sub-en">${now.getDate()} ${EN_MONTHS_SHORT[now.getMonth()]} ${now.getFullYear()}</span>`;
         }
 
         // Render Month Cards
@@ -1511,10 +1552,10 @@
         monthsGrid.innerHTML = "";
         const collectedHolidays = [];
         months.forEach(m => {
-          monthsGrid.appendChild(renderMonthCard(m.year, m.month0, now, collectedHolidays));
+          monthsGrid.appendChild(renderBanglaMonthCard(m.bnYear, m.bnMonth0, now, collectedHolidays));
         });
 
-        // Full-width clear holiday strip (hidden cleanly when empty)
+        // Full-width clear holiday strip: Bangla date main + English sub
         holidayListEl.innerHTML = "";
         if (collectedHolidays.length === 0) {
           holidayFooterEl.classList.add("is-empty");
@@ -1525,16 +1566,27 @@
             const cleanName = h.name.replace(" ছুটি*", "*").replace(" ছুটি", "");
             const prev = grouped[grouped.length - 1];
             if (prev && prev.baseName === cleanName) {
-              prev.endDate = h.dateShort;
+              prev.endBn = h.bnDateShort;
+              prev.endEn = h.enDateShort;
             } else {
-              grouped.push({ baseName: cleanName, startDate: h.dateShort, endDate: null });
+              grouped.push({
+                baseName: cleanName,
+                startBn: h.bnDateShort,
+                endBn: null,
+                startEn: h.enDateShort,
+                endEn: null
+              });
             }
           }
           grouped.forEach(g => {
             const span = document.createElement("span");
             span.className = "holiday-item";
-            const dateLabel = g.endDate ? `${g.startDate} – ${g.endDate}` : g.startDate;
-            span.innerHTML = `<span class="h-date">${dateLabel}:</span> <span class="h-name">${g.baseName}</span>`;
+            const bnLabel = g.endBn ? `${g.startBn}–${g.endBn}` : g.startBn;
+            const enLabel = g.endEn ? `${g.startEn}–${g.endEn}` : g.startEn;
+            span.innerHTML =
+              `<span class="h-date">${bnLabel}</span>` +
+              `<span class="h-en-sub">(${enLabel}):</span> ` +
+              `<span class="h-name">${g.baseName}</span>`;
             holidayListEl.appendChild(span);
           });
         }
@@ -1547,25 +1599,26 @@
         if (![1, 2, 4].includes(newMode)) return;
         state.mode = newMode;
         const now = new Date();
-        if (state.viewYear === now.getFullYear() &&
-            now.getMonth() >= state.viewMonth &&
-            now.getMonth() < state.viewMonth + 4) {
-          state.viewMonth = alignStartMonth(now.getMonth(), newMode);
+        const todayBn = toBanglaDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        if (state.viewBnYear === todayBn.year &&
+            todayBn.monthIndex >= state.viewBnMonth &&
+            todayBn.monthIndex < state.viewBnMonth + 4) {
+          state.viewBnMonth = alignStartMonth(todayBn.monthIndex, newMode);
         } else {
-          state.viewMonth = alignStartMonth(state.viewMonth, newMode);
+          state.viewBnMonth = alignStartMonth(state.viewBnMonth, newMode);
         }
         savePrefs();
         renderCalendar();
-        showToast(`${newMode} Mash View`);
+        showToast(`${toBnDigits(newMode)} মাস ভিউ`);
       }
 
       function stepPage(deltaPages) {
         const cls = deltaPages > 0 ? "flip-next" : "flip-prev";
         monthsGrid.classList.add(cls);
         setTimeout(() => {
-          const d = new Date(state.viewYear, state.viewMonth + deltaPages * state.mode, 1);
-          state.viewYear = d.getFullYear();
-          state.viewMonth = alignStartMonth(d.getMonth(), state.mode);
+          const next = addBanglaMonths(state.viewBnYear, state.viewBnMonth, deltaPages * state.mode);
+          state.viewBnYear = next.bnYear;
+          state.viewBnMonth = alignStartMonth(next.bnMonth0, state.mode);
           renderCalendar();
           monthsGrid.classList.remove("flip-next", "flip-prev");
         }, 120);
@@ -1573,10 +1626,11 @@
 
       function jumpToToday() {
         const now = new Date();
-        state.viewYear = now.getFullYear();
-        state.viewMonth = alignStartMonth(now.getMonth(), state.mode);
+        const todayBn = toBanglaDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        state.viewBnYear = todayBn.year;
+        state.viewBnMonth = alignStartMonth(todayBn.monthIndex, state.mode);
         renderCalendar();
-        showToast("Today");
+        showToast("আজকের তারিখ");
       }
 
       function cycleTheme() {
@@ -1585,7 +1639,7 @@
         savePrefs();
         renderCalendar();
         const names = { warm: "Warm Paper", classic: "Classic White", sepia: "Vintage Sepia", night: "Night Dim" };
-        showToast("Paper: " + names[state.theme]);
+        showToast("কাগজ: " + names[state.theme]);
       }
 
       function toggleFullscreen() {
@@ -1596,7 +1650,7 @@
         }
       }
 
-      /* Auto-hiding control bar (Tap page to toggle on mobile, mouse move on desktop) */
+      /* Auto-hiding control dock */
       let hideBarTimer = null;
       let barVisible = true;
 
@@ -1644,7 +1698,6 @@
           stepPage(dx < 0 ? 1 : -1);
           return;
         }
-        // Clean tap toggles control dock
         if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 350) {
           if (barVisible && !state.pinBar) hideControlBarNow();
           else showControlBar();
@@ -1665,7 +1718,7 @@
       window.addEventListener("appinstalled", () => {
         deferredInstallPrompt = null;
         btnInstall.classList.remove("visible");
-        showToast("Installed as App!");
+        showToast("অ্যাপ ইনস্টল হয়েছে!");
       });
 
       btnInstall.addEventListener("click", async () => {
@@ -1730,7 +1783,7 @@
         state.wakeLock = optWakeLock.checked;
         savePrefs();
         syncWakeLock();
-        showToast(state.wakeLock ? "Screen Wake Lock ON" : "Screen Wake Lock OFF");
+        showToast(state.wakeLock ? "স্ক্রিন চালু থাকবে" : "অটো স্ক্রিন অফ চালু");
       });
 
       optNightDim.addEventListener("change", () => {
@@ -1778,7 +1831,7 @@
           state.weekend = state.weekend === "frisat" ? "fri" : "frisat";
           savePrefs();
           renderCalendar();
-          showToast(state.weekend === "fri" ? "Weekend: Friday Only" : "Weekend: Fri + Sat");
+          showToast(state.weekend === "fri" ? "শুধু শুক্রবার ছুটি" : "শুক্র ও শনি ছুটি");
         }
         else if (k === "h" || k === "H" || k === "?") {
           settingsModal.classList.toggle("open");
@@ -1804,14 +1857,16 @@
         const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
         if (key !== state.lastTodayKey) {
           const prevParts = state.lastTodayKey.split("-").map(Number);
+          const prevBn = toBanglaDate(prevParts[0], prevParts[1] + 1, prevParts[2]);
           const wasOnCurrentPage =
-            state.viewYear === prevParts[0] &&
-            state.viewMonth === alignStartMonth(prevParts[1], state.mode);
+            state.viewBnYear === prevBn.year &&
+            state.viewBnMonth === alignStartMonth(prevBn.monthIndex, state.mode);
 
           state.lastTodayKey = key;
           if (wasOnCurrentPage) {
-            state.viewYear = now.getFullYear();
-            state.viewMonth = alignStartMonth(now.getMonth(), state.mode);
+            const todayBn = toBanglaDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+            state.viewBnYear = todayBn.year;
+            state.viewBnMonth = alignStartMonth(todayBn.monthIndex, state.mode);
           }
           renderCalendar();
         } else {
